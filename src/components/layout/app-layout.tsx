@@ -10,6 +10,7 @@ import { Lock } from "lucide-react";
 import { useSession } from "@/firebase";
 import { getWorkspaceAccess } from "@/lib/workspace-access";
 import { PwaProvider } from '@/components/pwa/pwa-provider';
+import { PageResumeRecovery } from './page-resume-recovery';
 import { NotificationsProvider } from '@/hooks/use-notifications';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -20,6 +21,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <OfflineProvider><NotificationsProvider><div className="flex min-h-screen bg-background">
       <PwaProvider />
+      <PageResumeRecovery />
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden">
         <Header />
