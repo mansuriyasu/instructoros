@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { toInternationalPhone } from '@/lib/phone';
 
 interface StudentCardProps {
   student: Student;
@@ -24,12 +25,6 @@ const statusLabels: Record<StudentStatus, string> = {
   'on-hold': 'On hold',
   deactivated: 'Deactivated',
 };
-
-function normalizePhone(phone?: string) {
-  const digits = (phone || '').replace(/\D/g, '');
-  if (!digits) return '';
-  return digits.length === 10 ? `1${digits}` : digits;
-}
 
 function nextLessonLabel(nextLesson?: CalendarEvent) {
   if (!nextLesson?.start) return 'No upcoming lesson';
@@ -50,7 +45,7 @@ function nextLessonTone(nextLesson?: CalendarEvent) {
 }
 
 export function StudentCard({ student, nextLesson, isNewRegistration = false, showRegistrationTime = false, onClick, onSchedule }: StudentCardProps) {
-  const phone = normalizePhone(student.mobileNumber);
+  const phone = toInternationalPhone(student.mobileNumber);
   const tags = Array.isArray(student.tags) ? student.tags.filter(tag => tag && typeof tag === 'string') : [];
   const isSelfSubmitted = Boolean(student.registrationCompletedAt || student.portalEmail || student.privacyAcceptedAt);
   const visibleTag = tags.find(tag => !/^self-submitted$/i.test(tag));

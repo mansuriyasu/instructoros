@@ -24,6 +24,7 @@ import {
   Plus,
   Copy,
   Phone,
+  MessageCircle,
   MapPin,
   CheckCircle2,
   User as UserIcon,
@@ -66,17 +67,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { useRouter } from "next/navigation";
+import { toInternationalPhone } from "@/lib/phone";
 import { useStudents } from "@/hooks/use-students";
 import { useSession } from "@/firebase";
 import { useEvents } from "@/hooks/use-events";
@@ -203,7 +195,6 @@ export function StudentDetailsDialog({
   const [newTagName, setNewTagName] = useState("");
   const [newNote, setNewNote] = useState("");
   const [isSavingNote, setIsSavingNote] = useState(false);
-  const [isAddressNavigationOpen, setIsAddressNavigationOpen] = useState(false);
   const [isPortalAccessBusy, setIsPortalAccessBusy] = useState(false);
   const profileScanInputRef = useRef<HTMLInputElement>(null);
 
@@ -330,6 +321,7 @@ export function StudentDetailsDialog({
   if (!student) return null;
 
   const studentAddress = student.address?.trim();
+  const studentPhone = toInternationalPhone(student.mobileNumber);
   const studentWazeUrl = studentAddress
     ? `https://waze.com/ul?q=${encodeURIComponent(studentAddress)}&navigate=yes`
     : "";
@@ -715,6 +707,7 @@ export function StudentDetailsDialog({
             e.preventDefault();
             onOpenChange(false);
           }}
+          hideCloseButton
           className="max-w-2xl max-h-[90vh] overflow-y-auto p-0 border border-border/50 shadow-2xl bg-background rounded-2xl sm:rounded-[2rem]"
         >
           {/* Header Section */}
@@ -862,6 +855,16 @@ export function StudentDetailsDialog({
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+                <Button
+                  onClick={() => onOpenChange(false)}
+                  variant="ghost"
+                  size="icon"
+                  className="text-white hover:bg-white/10 h-9 w-9 rounded-full"
+                  title="Close"
+                  aria-label="Close"
+                >
+                  <X className="h-5 w-5" />
+                </Button>
               </div>
             </div>
           </div>
@@ -1068,6 +1071,36 @@ export function StudentDetailsDialog({
                             )}
                           </Button>
                         </div>
+                        {studentPhone && (
+                          <div className="mt-2 flex gap-2">
+                            <Button
+                              asChild
+                              size="sm"
+                              className="h-8 rounded-full bg-emerald-600 px-3 text-xs font-semibold text-white hover:bg-emerald-700"
+                            >
+                              <a href={`tel:+${studentPhone}`} aria-label={`Call ${student.name}`}>
+                                <Phone className="mr-1.5 h-3.5 w-3.5" />
+                                Call
+                              </a>
+                            </Button>
+                            <Button
+                              asChild
+                              size="sm"
+                              variant="outline"
+                              className="h-8 rounded-full border-[#25D366] px-3 text-xs font-semibold text-[#128C7E] hover:bg-[#25D366]/10"
+                            >
+                              <a
+                                href={`https://wa.me/${studentPhone}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`WhatsApp ${student.name}`}
+                              >
+                                <MessageCircle className="mr-1.5 h-3.5 w-3.5" />
+                                WhatsApp
+                              </a>
+                            </Button>
+                          </div>
+                        )}
                       </div>
                     </div>
                   )}
@@ -1090,9 +1123,10 @@ export function StudentDetailsDialog({
                   </div>
 
                   {studentAddress ? (
-                    <button
-                      type="button"
-                      onClick={() => setIsAddressNavigationOpen(true)}
+                    <a
+                      href={studentWazeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="flex w-full items-start gap-4 rounded-xl border border-border/50 bg-card/30 p-4 text-left transition-colors hover:border-primary/30 hover:bg-card/80 md:col-span-2"
                     >
                       <div className="mt-0.5 shrink-0 rounded-full bg-primary/10 p-2.5 text-primary">
@@ -1106,10 +1140,10 @@ export function StudentDetailsDialog({
                           {studentAddress}
                         </p>
                         <p className="mt-1 text-xs font-medium text-primary">
-                          Tap to open navigation
+                          Tap to open in Waze
                         </p>
                       </div>
-                    </button>
+                    </a>
                   ) : (
                     <div className="flex items-start gap-4 p-4 rounded-xl border border-border/50 bg-card/30 md:col-span-2">
                       <div className="bg-primary/10 p-2.5 rounded-full mt-0.5 text-primary shrink-0">
@@ -1787,37 +1821,6 @@ export function StudentDetailsDialog({
         studentName={student.name}
         onDownload={handleDownloadLicenseImage}
       />
-      <AlertDialog
-        open={isAddressNavigationOpen}
-        onOpenChange={setIsAddressNavigationOpen}
-      >
-        <AlertDialogContent className="rounded-2xl">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Open navigation?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Open Waze directions to {studentAddress || "this student address"}
-              .
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-full">
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              asChild
-              className="rounded-full bg-sky-600 hover:bg-sky-700"
-            >
-              <a
-                href={studentWazeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open Waze
-              </a>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
       <Dialog open={isMergeOpen} onOpenChange={setIsMergeOpen}>
         <DialogContent className="max-w-md rounded-2xl">
           <DialogHeader>
