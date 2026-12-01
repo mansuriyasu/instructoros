@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { CalendarEvent, ExamResult, LessonStatus } from '@/lib/types';
 import { getExamTime, isExamEvent as isExamBooking } from '@/lib/exam-stats';
 import { format } from 'date-fns';
-import { CalendarPlus, CheckCircle2, Edit, Trash2, Navigation, Clock, Image as ImageIcon, Info, User, Package, Receipt, UserX, XCircle, MessageCircle, ClipboardCheck, CalendarDays, MapPin, CarFront } from 'lucide-react';
+import { CalendarPlus, CheckCircle2, Edit, Trash2, Clock, Image as ImageIcon, Info, User, Package, Receipt, UserX, XCircle, MessageCircle, ClipboardCheck, CalendarDays, MapPin, CarFront } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import {
   AlertDialog,
@@ -27,8 +27,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { cn, getServiceColorName } from '@/lib/utils';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { AddressActions, NavigateMenu } from '@/components/navigation/address-navigation';
 
 interface EventDetailsDialogProps {
   isOpen: boolean;
@@ -134,7 +134,6 @@ export function EventDetailsDialog({
   const eventLabel = isExamEvent ? 'Road test' : event.services?.[0]?.name || 'Driving lesson';
   const paymentLabel = event.paymentStatus === 'paid' ? 'Cash Paid' : event.paymentStatus === 'unpaid' ? 'Unpaid' : 'Payment pending';
   
-  const wazeUrl = event.studentAddress ? `https://waze.com/ul?q=${encodeURIComponent(event.studentAddress)}&navigate=yes` : null;
 
   const colorName = getServiceColorName(event.services?.[0]?.id);
 
@@ -211,8 +210,18 @@ export function EventDetailsDialog({
               ) : (
                 <div className="rounded-2xl border bg-[#f7fbff] p-4">
                   <div className="mb-2 flex items-center gap-2 font-semibold"><MapPin className="h-5 w-5 text-sky-600" /> Pickup address</div>
-                  <p className="text-sm font-medium">{event.studentAddress || 'No pickup address added'}</p>
-                  {wazeUrl && <Link href={wazeUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex h-10 items-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-700"><Navigation className="h-4 w-4" /> Open in Waze</Link>}
+                  {event.studentAddress ? (
+                    <>
+                      <NavigateMenu address={event.studentAddress}>
+                        <button type="button" className="block w-full text-left text-sm font-medium">
+                          {event.studentAddress}
+                        </button>
+                      </NavigateMenu>
+                      <AddressActions address={event.studentAddress} className="mt-3" />
+                    </>
+                  ) : (
+                    <p className="text-sm font-medium">No pickup address added</p>
+                  )}
                 </div>
               )}
               {event.services && event.services.length > 0 && !isExamEvent && (
