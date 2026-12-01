@@ -239,7 +239,7 @@ export default function TeamPage() {
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="hidden lg:block">
         <h1 className="text-3xl font-bold tracking-tight">Team</h1>
         <p className="mt-2 text-sm text-muted-foreground">Invite instructors and assign students in {tenant?.name || 'this workspace'}.</p>
       </div>

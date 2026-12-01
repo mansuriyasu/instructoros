@@ -36,7 +36,7 @@ export default function ExpensesLayout({
 
   return (
     <div className="flex flex-col gap-6 w-full max-w-6xl mx-auto animate-in fade-in duration-500">
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0D1B2A] to-[#1E3A8A] dark:from-[#0D1B2A] dark:to-[#0a1520] p-6 sm:p-8 text-white shadow-lg">
+      <div className="relative hidden overflow-hidden rounded-2xl bg-gradient-to-br from-[#0D1B2A] to-[#1E3A8A] dark:from-[#0D1B2A] dark:to-[#0a1520] p-6 sm:p-8 text-white shadow-lg lg:block">
         <div className="relative z-10">
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2 text-white">Business Expenses</h1>
           <p className="text-blue-100/80 max-w-xl text-sm sm:text-base">

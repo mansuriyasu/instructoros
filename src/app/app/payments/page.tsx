@@ -5,7 +5,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 export default function PaymentsPage() {
   return (
     <div className="h-full flex flex-col">
-      <div className="mb-4 rounded-2xl border bg-card px-4 py-4 shadow-sm sm:px-5">
+      <div className="mb-4 hidden rounded-2xl border bg-card px-4 py-4 shadow-sm sm:px-5 lg:block">
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Checkout</p>

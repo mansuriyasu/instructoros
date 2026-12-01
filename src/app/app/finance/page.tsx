@@ -37,7 +37,7 @@ export default function FinancePage() {
   return (
     <div className="flex h-full flex-col p-4 md:p-6 pb-24">
       <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
+        <div className="hidden lg:block">
           <h1 className="text-2xl font-bold tracking-tight">Money Management</h1>
           <p className="text-muted-foreground">Track your assets, liabilities, loans, and Zakat.</p>
         </div>

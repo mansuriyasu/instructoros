@@ -188,7 +188,7 @@ export default function BillingPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
-      <div>
+      <div className="hidden lg:block">
         <h1 className="text-3xl font-black tracking-normal">Billing</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Manage the monthly InstructorOS subscription for {tenant.name}.

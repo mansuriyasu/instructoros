@@ -903,7 +903,7 @@ export function ScheduleView() {
         <div className="rounded-[22px] border border-white/75 bg-card p-3 shadow-elevated md:p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="hidden text-xs font-medium uppercase tracking-wide text-muted-foreground lg:block">
                 Schedule
               </p>
               <h1 className="truncate text-xl font-semibold md:text-2xl">
