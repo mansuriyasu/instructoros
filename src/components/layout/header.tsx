@@ -16,21 +16,29 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { WorkspaceSwitcher } from "./workspace-switcher";
 import { MobileMenu } from "./mobile-menu";
+import { getPageTitle } from "./page-title";
+import { usePathname } from "next/navigation";
 
 export function Header() {
   const { user } = useUser();
   const { role, tenant, canManageTenant } = useSession();
   const today = new Date();
   const dateLabel = format(today, "EEEE, MMMM d · yyyy");
+  const pageTitle = getPageTitle(usePathname());
 
   return (
     <header className="sticky top-0 z-30 flex h-[62px] items-center justify-between border-b border-border/70 bg-background px-4 sm:px-6 lg:px-8">
       {/* Date — hidden on small screens where Logo is shown instead */}
       <div className="hidden text-[13px] font-medium text-[#8A8E96] lg:block">{dateLabel}</div>
 
-      <div className="flex items-center gap-1 lg:hidden">
+      <div className="flex min-w-0 items-center gap-1 lg:hidden">
         <MobileMenu />
-        <Logo imageClassName="text-xl" />
+        {/* The logo lives in the menu; the header names the current page. */}
+        {pageTitle ? (
+          <h1 className="truncate text-xl font-black tracking-tight text-foreground">{pageTitle}</h1>
+        ) : (
+          <Logo imageClassName="text-xl" />
+        )}
       </div>
 
       <div className="flex items-center gap-3">

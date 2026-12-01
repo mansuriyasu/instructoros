@@ -17,16 +17,25 @@ import { useToast } from '@/hooks/use-toast';
 
 interface StudentIntakeLinkDialogProps {
   triggerLabel?: string;
+  /** Controlled mode: open from another control and hide the built-in trigger. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function StudentIntakeLinkDialog({ triggerLabel = 'Share Link' }: StudentIntakeLinkDialogProps) {
+export function canCreateIntakeLink(role: string | null | undefined) {
+  return role === 'schoolAdmin' || role === 'soloInstructor' || role === 'mainAdmin';
+}
+
+export function StudentIntakeLinkDialog({ triggerLabel = 'Share Link', open: controlledOpen, onOpenChange }: StudentIntakeLinkDialogProps) {
   const { activeTenantId, role } = useSession();
   const { toast } = useToast();
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const isControlled = controlledOpen !== undefined;
+  const open = isControlled ? controlledOpen : uncontrolledOpen;
+  const setOpen = isControlled ? (next: boolean) => onOpenChange?.(next) : setUncontrolledOpen;
   const [loading, setLoading] = useState(false);
   const [link, setLink] = useState('');
-  const canCreate =
-    role === 'schoolAdmin' || role === 'soloInstructor' || role === 'mainAdmin';
+  const canCreate = canCreateIntakeLink(role);
 
   if (!canCreate) return null;
 
@@ -79,12 +88,14 @@ export function StudentIntakeLinkDialog({ triggerLabel = 'Share Link' }: Student
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="outline" className="h-11 w-11 gap-2 rounded-2xl px-0 font-semibold sm:w-auto sm:px-4" aria-label={triggerLabel}>
-          <Link2 className="h-4 w-4" />
-          <span className="hidden sm:inline">{triggerLabel}</span>
-        </Button>
-      </DialogTrigger>
+      {!isControlled && (
+        <DialogTrigger asChild>
+          <Button variant="outline" className="h-11 w-11 gap-2 rounded-2xl px-0 font-semibold sm:w-auto sm:px-4" aria-label={triggerLabel}>
+            <Link2 className="h-4 w-4" />
+            <span className="hidden sm:inline">{triggerLabel}</span>
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Student self-registration</DialogTitle>
