@@ -11,9 +11,11 @@ import { StudentDetailsDialog } from './student-details-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StudentGridActions } from './student-grid-actions';
 import { Button } from '@/components/ui/button';
-import { GitMerge, Menu, Plus, UserPlus } from 'lucide-react';
+import { GitMerge, Link2, MapPin, Plus, UserPlus } from 'lucide-react';
+import Link from 'next/link';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { StudentIntakeLinkDialog } from './student-intake-link-dialog';
+import { StudentIntakeLinkDialog, canCreateIntakeLink } from './student-intake-link-dialog';
 import { DuplicateMergeDialog } from './duplicate-merge-dialog';
 import { useDoc, useFirestore, useMemoFirebase, useSession, useTenantCollectionPath } from '@/firebase';
 import { doc } from 'firebase/firestore';
@@ -73,7 +75,8 @@ export function StudentGrid() {
   const eventRangeStart = useMemo(() => startOfDay(new Date()), []);
   const eventRangeEnd = useMemo(() => addMonths(eventRangeStart, 18), [eventRangeStart]);
   const { events } = useEvents(eventRangeStart, eventRangeEnd);
-  const { canManageTenant } = useSession();
+  const { canManageTenant, role } = useSession();
+  const canSendIntakeLink = canCreateIntakeLink(role);
   const inbox = useNotifications();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -87,6 +90,7 @@ export function StudentGrid() {
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isDuplicateMergeOpen, setIsDuplicateMergeOpen] = useState(false);
+  const [isIntakeLinkOpen, setIsIntakeLinkOpen] = useState(false);
   const [studentPendingDelete, setStudentPendingDelete] = useState<Student | null>(null);
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -256,15 +260,8 @@ export function StudentGrid() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 rounded-full md:hidden" aria-label="Open menu">
-            <Menu className="h-6 w-6" />
-          </Button>
-          <h1 className="truncate text-2xl font-bold tracking-tight md:text-2xl">Students</h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <StudentIntakeLinkDialog />
+      {/* The page name is in the app header; add, link and map live in the floating buttons. */}
+      <div className="flex items-center justify-end gap-2 empty:hidden">
           {canManageTenant && duplicateGroups.length > 0 && (
             <Button
               variant="outline"
@@ -279,18 +276,9 @@ export function StudentGrid() {
           <div className="hidden md:block">
             <StudentGridActions />
           </div>
-          <Button
-            onClick={handleAddNew}
-            className="h-11 w-11 shrink-0 rounded-full shadow-sm md:hidden"
-            size="icon"
-            aria-label="Add Student"
-          >
-            <Plus className="h-6 w-6" />
-          </Button>
-        </div>
       </div>
 
-      <div className="mt-5 flex-1 pb-24">
+      <div className="mt-3 flex-1 pb-36">
         <StudentGridHeader
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
@@ -354,14 +342,43 @@ export function StudentGrid() {
         )}
       </div>
 
-      <Button
-        onClick={handleAddNew}
-        className="fixed bottom-20 right-4 hidden h-14 w-14 rounded-full shadow-lg md:inline-flex"
-        size="icon"
-      >
-        <Plus className="h-6 w-6" />
-        <span className="sr-only">Add Student</span>
-      </Button>
+      {/* Floating actions, above the bottom tab bar on phones. */}
+      <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-40 flex flex-col items-center gap-3 lg:bottom-8 lg:right-8">
+        <Button
+          asChild
+          variant="outline"
+          size="icon"
+          className="h-12 w-12 rounded-full bg-card shadow-lg"
+        >
+          <Link href="/app/students/map" aria-label="Student Map" title="Student Map">
+            <MapPin className="h-5 w-5" />
+          </Link>
+        </Button>
+        {canSendIntakeLink ? (
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
+              <Button size="icon" className="h-14 w-14 rounded-full shadow-lg" aria-label="Add student">
+                <Plus className="h-6 w-6" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" align="end" className="w-56 rounded-xl p-1.5">
+              <DropdownMenuItem onSelect={handleAddNew} className="cursor-pointer rounded-md py-2.5">
+                <UserPlus className="mr-2 h-4 w-4" />
+                Add manually
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setIsIntakeLinkOpen(true)} className="cursor-pointer rounded-md py-2.5">
+                <Link2 className="mr-2 h-4 w-4" />
+                Send registration link
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : (
+          <Button onClick={handleAddNew} size="icon" className="h-14 w-14 rounded-full shadow-lg" aria-label="Add student">
+            <Plus className="h-6 w-6" />
+          </Button>
+        )}
+      </div>
+      <StudentIntakeLinkDialog open={isIntakeLinkOpen} onOpenChange={setIsIntakeLinkOpen} />
 
       <StudentDetailsDialog
         isOpen={isDetailsOpen}
