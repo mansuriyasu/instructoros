@@ -67,99 +67,102 @@ export function StudentCard({ student, nextLesson, isNewRegistration = false, sh
         </Avatar>
 
         <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-center gap-2">
-            <p className="truncate text-base font-bold leading-tight text-foreground" title={student.name}>
-              {student.name}
-            </p>
-            {isNewRegistration && (
-              <Badge className="h-5 shrink-0 rounded-full bg-amber-500 px-2 text-[10px] font-bold text-white hover:bg-amber-500">
-                New
-              </Badge>
-            )}
+          {/* Name on the left, licence class and tags in the top-right corner. */}
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <p className="line-clamp-2 break-words text-base font-bold leading-tight text-foreground" title={student.name}>
+                {student.name}
+              </p>
+              {isNewRegistration && (
+                <Badge className="h-5 shrink-0 rounded-full bg-amber-500 px-2 text-[10px] font-bold text-white hover:bg-amber-500">
+                  New
+                </Badge>
+              )}
+            </div>
+            <div className="flex max-w-[55%] shrink-0 flex-wrap items-center justify-end gap-1">
+              {student.licenseType && (
+                <Badge variant="secondary" className="h-5 rounded-full bg-slate-100 px-2 text-[10px] font-bold text-slate-700">
+                  {student.licenseType}
+                </Badge>
+              )}
+              {isSelfSubmitted && (
+                <Badge variant="outline" className="h-5 rounded-full border-amber-200 bg-amber-50 px-2 text-[10px] font-semibold text-amber-700">
+                  Self-submitted
+                </Badge>
+              )}
+              {visibleTag && (
+                <Badge variant="outline" className="h-5 max-w-[130px] truncate rounded-full border-border bg-muted px-2 text-[10px] font-semibold text-foreground/80">
+                  {visibleTag}
+                </Badge>
+              )}
+              {student.status === 'deactivated' && (
+                <Badge variant="outline" className="h-5 rounded-full bg-slate-100 px-2 text-[10px] font-semibold text-slate-600">
+                  {statusLabels[student.status]}
+                </Badge>
+              )}
+            </div>
           </div>
-          <p className="mt-1 truncate text-sm leading-tight text-muted-foreground">
-            {student.mobileNumber || 'No phone'}
-          </p>
-          <div className={`mt-1 flex min-w-0 items-center gap-1 text-xs font-semibold ${nextLessonTone(nextLesson)}`}>
-            <Calendar className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">{nextLessonLabel(nextLesson)}</span>
-          </div>
-          {showRegistrationTime && Number.isFinite(Date.parse(student.registrationDate)) && (
-            <p className="mt-1 truncate text-[11px] font-medium text-amber-700 dark:text-amber-300">
-              Registered {formatDistanceToNow(new Date(student.registrationDate), { addSuffix: true })}
-            </p>
-          )}
-        </div>
-      </div>
 
-      <div className="mt-2 flex items-end justify-between gap-2 pl-[60px]">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-          {student.licenseType && (
-            <Badge variant="secondary" className="h-5 rounded-full bg-slate-100 px-2 text-[10px] font-bold text-slate-700">
-              {student.licenseType}
-            </Badge>
-          )}
-          {isSelfSubmitted && (
-            <Badge variant="outline" className="h-5 rounded-full border-amber-200 bg-amber-50 px-2 text-[10px] font-semibold text-amber-700">
-              Self-submitted
-            </Badge>
-          )}
-          {visibleTag && (
-            <Badge variant="outline" className="h-5 max-w-[130px] truncate rounded-full border-border bg-muted px-2 text-[10px] font-semibold text-foreground/80">
-              {visibleTag}
-            </Badge>
-          )}
-          {student.status === 'deactivated' && (
-            <Badge variant="outline" className="h-5 rounded-full bg-slate-100 px-2 text-[10px] font-semibold text-slate-600">
-              {statusLabels[student.status]}
-            </Badge>
-          )}
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          {phone && (
-            <>
+          {/* Next lesson on the left, quick actions on the right. */}
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className={`flex min-w-0 items-center gap-1 text-xs font-semibold ${nextLessonTone(nextLesson)}`}>
+                <Calendar className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{nextLessonLabel(nextLesson)}</span>
+              </div>
+              {showRegistrationTime && Number.isFinite(Date.parse(student.registrationDate)) && (
+                <p className="mt-1 truncate text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                  Registered {formatDistanceToNow(new Date(student.registrationDate), { addSuffix: true })}
+                </p>
+              )}
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              {phone && (
+                <>
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="icon"
+                    className="h-9 w-9 rounded-full bg-card text-emerald-600"
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    <a href={`tel:+${phone}`} aria-label={`Call ${student.name}`}>
+                      <Phone className="h-5 w-5" />
+                    </a>
+                  </Button>
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="icon"
+                    className="h-9 w-9 rounded-full bg-card text-blue-600"
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    <a
+                      href={`https://wa.me/${phone}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Message ${student.name}`}
+                    >
+                      <MessageCircle className="h-5 w-5" />
+                    </a>
+                  </Button>
+                </>
+              )}
               <Button
-                asChild
-                variant="outline"
-                size="icon"
-                className="h-9 w-9 rounded-full bg-card text-emerald-600"
-                onClick={(event) => event.stopPropagation()}
-              >
-                <a href={`tel:+${phone}`} aria-label={`Call ${student.name}`}>
-                  <Phone className="h-5 w-5" />
-                </a>
-              </Button>
-              <Button
-                asChild
+                type="button"
                 variant="outline"
                 size="icon"
                 className="h-9 w-9 rounded-full bg-card text-blue-600"
-                onClick={(event) => event.stopPropagation()}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onSchedule?.();
+                }}
+                aria-label={`Schedule ${student.name}`}
               >
-                <a
-                  href={`https://wa.me/${phone}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Message ${student.name}`}
-                >
-                  <MessageCircle className="h-5 w-5" />
-                </a>
+                <Calendar className="h-5 w-5" />
               </Button>
-            </>
-          )}
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="h-9 w-9 rounded-full bg-card text-blue-600"
-            onClick={(event) => {
-              event.stopPropagation();
-              onSchedule?.();
-            }}
-            aria-label={`Schedule ${student.name}`}
-          >
-            <Calendar className="h-5 w-5" />
-          </Button>
+            </div>
+          </div>
         </div>
       </div>
     </Card>
