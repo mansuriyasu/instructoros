@@ -69,6 +69,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useRouter } from "next/navigation";
 import { toInternationalPhone } from "@/lib/phone";
+import { AddressActions, NavigateMenu } from "@/components/navigation/address-navigation";
 import { useStudents } from "@/hooks/use-students";
 import { useSession } from "@/firebase";
 import { useEvents } from "@/hooks/use-events";
@@ -322,9 +323,6 @@ export function StudentDetailsDialog({
 
   const studentAddress = student.address?.trim();
   const studentPhone = toInternationalPhone(student.mobileNumber);
-  const studentWazeUrl = studentAddress
-    ? `https://waze.com/ul?q=${encodeURIComponent(studentAddress)}&navigate=yes`
-    : "";
 
   const handleEdit = () => {
     setIsEditMode(true);
@@ -1123,12 +1121,7 @@ export function StudentDetailsDialog({
                   </div>
 
                   {studentAddress ? (
-                    <a
-                      href={studentWazeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex w-full items-start gap-4 rounded-xl border border-border/50 bg-card/30 p-4 text-left transition-colors hover:border-primary/30 hover:bg-card/80 md:col-span-2"
-                    >
+                    <div className="flex w-full items-start gap-4 rounded-xl border border-border/50 bg-card/30 p-4 text-left md:col-span-2">
                       <div className="mt-0.5 shrink-0 rounded-full bg-primary/10 p-2.5 text-primary">
                         <MapPin className="w-4 h-4" />
                       </div>
@@ -1136,14 +1129,19 @@ export function StudentDetailsDialog({
                         <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                           Address
                         </p>
-                        <p className="text-base font-medium leading-relaxed text-foreground">
-                          {studentAddress}
-                        </p>
-                        <p className="mt-1 text-xs font-medium text-primary">
-                          Tap to open in Waze
-                        </p>
+                        <NavigateMenu address={studentAddress}>
+                          <button type="button" className="block w-full text-left">
+                            <span className="block text-base font-medium leading-relaxed text-foreground">
+                              {studentAddress}
+                            </span>
+                            <span className="mt-1 block text-xs font-medium text-primary">
+                              Tap to choose Waze, Google Maps or Apple Maps
+                            </span>
+                          </button>
+                        </NavigateMenu>
+                        <AddressActions address={studentAddress} className="mt-3" />
                       </div>
-                    </a>
+                    </div>
                   ) : (
                     <div className="flex items-start gap-4 p-4 rounded-xl border border-border/50 bg-card/30 md:col-span-2">
                       <div className="bg-primary/10 p-2.5 rounded-full mt-0.5 text-primary shrink-0">

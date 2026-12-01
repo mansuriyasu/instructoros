@@ -1,5 +1,6 @@
 "use client";
 
+import { NavigateMenu } from "@/components/navigation/address-navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, MapPin, Navigation, Phone, X } from "lucide-react";
@@ -445,16 +446,12 @@ function StudentMap({ scope }: { scope: string }) {
                       </Button>
                     )}
                     {student.address && (
-                      <Button asChild size="sm">
-                        <a
-                          href={`https://waze.com/ul?q=${encodeURIComponent(student.address)}&navigate=yes`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
+                      <NavigateMenu address={student.address}>
+                        <Button type="button" size="sm">
                           <Navigation className="mr-1 h-4 w-4" />
-                          Waze
-                        </a>
-                      </Button>
+                          Navigate
+                        </Button>
+                      </NavigateMenu>
                     )}
                   </div>
                 </div>

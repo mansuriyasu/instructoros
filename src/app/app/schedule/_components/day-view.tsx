@@ -1,5 +1,6 @@
 'use client';
 
+import { NavigateMenu } from '@/components/navigation/address-navigation';
 import { useMemo, useState, useEffect, useRef } from 'react';
 import {
   format,
@@ -268,9 +269,7 @@ export function DayView({ currentDate, events, loading, onEventClick, onSlotClic
     const lessonStatusLabel = lessonStatus === 'no-show' ? 'No Show' : lessonStatus === 'cancelled' ? 'Cancelled' : null;
     const incomingSegment = getIncomingSegment(event.id);
     const routeState = getEventRouteState(event);
-    const wazeUrl = event.studentId && event.studentAddress
-      ? `https://waze.com/ul?q=${encodeURIComponent(event.studentAddress)}&navigate=yes`
-      : null;
+    const pickupAddress = event.studentId && event.studentAddress ? event.studentAddress : null;
 
     return (
       <>
@@ -300,21 +299,20 @@ export function DayView({ currentDate, events, loading, onEventClick, onSlotClic
               Reschedule
             </Button>
           )}
-          {wazeUrl && (
-            <a
-              href={wazeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(clickEvent) => clickEvent.stopPropagation()}
-              className={cn(
-                "flex shrink-0 items-center justify-center rounded-full bg-sky-600 text-white shadow-sm transition-colors hover:bg-sky-700",
-                compact ? "h-7 w-7" : "h-9 w-9"
-              )}
-              aria-label="Open pickup address in Waze"
-              title="Open pickup in Waze"
-            >
-              <Navigation className={compact ? "h-3.5 w-3.5" : "h-4 w-4"} />
-            </a>
+          {pickupAddress && (
+            <NavigateMenu address={pickupAddress}>
+              <button
+                type="button"
+                className={cn(
+                  "flex shrink-0 items-center justify-center rounded-full bg-sky-600 text-white shadow-sm transition-colors hover:bg-sky-700",
+                  compact ? "h-7 w-7" : "h-9 w-9"
+                )}
+                aria-label="Navigate to pickup address"
+                title="Navigate to pickup"
+              >
+                <Navigation className={compact ? "h-3.5 w-3.5" : "h-4 w-4"} />
+              </button>
+            </NavigateMenu>
           )}
         </div>
         <div className="mt-1 flex items-center gap-1.5 text-xs opacity-90">

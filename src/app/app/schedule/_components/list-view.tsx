@@ -1,5 +1,6 @@
 'use client';
 
+import { NavigateMenu } from '@/components/navigation/address-navigation';
 import { useMemo } from 'react';
 import { format, isSameDay } from 'date-fns';
 import { CalendarEvent } from '@/lib/types';
@@ -85,9 +86,7 @@ export function ListView({ currentDate, events, loading, onEventClick, onEvaluat
         const lessonStatus = event.lessonStatus || 'scheduled';
         const lessonStatusLabel = lessonStatus === 'no-show' ? 'No Show' : lessonStatus === 'cancelled' ? 'Cancelled' : null;
         const colorName = getServiceColorName(event.services?.[0]?.id);
-        const wazeUrl = !isBlocked && event.studentAddress
-          ? `https://waze.com/ul?q=${encodeURIComponent(event.studentAddress)}&navigate=yes`
-          : null;
+        const pickupAddress = !isBlocked && event.studentAddress ? event.studentAddress : null;
 
         return (
           <Card
@@ -141,36 +140,34 @@ export function ListView({ currentDate, events, loading, onEventClick, onEvaluat
                     {format(new Date(event.end), 'h:mm a')}
                 </div>
                 <div className="flex items-center justify-end gap-2 sm:hidden">
-                  {wazeUrl && (
-                    <Link
-                      href={wazeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(clickEvent) => clickEvent.stopPropagation()}
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-600 text-white shadow-sm transition-colors hover:bg-sky-700"
-                      aria-label="Open pickup address in Waze"
-                      title="Open pickup in Waze"
-                    >
-                      <Navigation className="h-4 w-4" />
-                    </Link>
+                  {pickupAddress && (
+                    <NavigateMenu address={pickupAddress}>
+                      <button
+                        type="button"
+                        className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-600 text-white shadow-sm transition-colors hover:bg-sky-700"
+                        aria-label="Navigate to pickup address"
+                        title="Navigate to pickup"
+                      >
+                        <Navigation className="h-4 w-4" />
+                      </button>
+                    </NavigateMenu>
                   )}
                 </div>
                 <div className="col-span-3 flex items-center justify-between text-sm text-muted-foreground sm:hidden">
                   <div className="flex items-center gap-2"><span>Ends {format(new Date(event.end), 'h:mm a')}</span>{!isBlocked && <Button type="button" onClick={(clickEvent) => { clickEvent.stopPropagation(); onEvaluate(event); }} className="h-9 rounded-lg bg-[#d4af37] px-3 text-xs font-bold text-[#0b0b0d] hover:bg-[#e5c65c]">Evaluate</Button>}</div>
                 </div>
-                {wazeUrl && (
+                {pickupAddress && (
                   <div className="hidden items-center justify-end sm:flex">
-                    <Link
-                      href={wazeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(clickEvent) => clickEvent.stopPropagation()}
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-600 text-white shadow-sm transition-colors hover:bg-sky-700"
-                      aria-label="Open pickup address in Waze"
-                      title="Open pickup in Waze"
-                    >
-                      <Navigation className="h-4 w-4" />
-                    </Link>
+                    <NavigateMenu address={pickupAddress}>
+                      <button
+                        type="button"
+                        className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-600 text-white shadow-sm transition-colors hover:bg-sky-700"
+                        aria-label="Navigate to pickup address"
+                        title="Navigate to pickup"
+                      >
+                        <Navigation className="h-4 w-4" />
+                      </button>
+                    </NavigateMenu>
                   </div>
                 )}
                 {!isBlocked && (
