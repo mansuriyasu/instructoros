@@ -380,7 +380,7 @@ export function PosClientPage() {
                     <SheetHeader className="shrink-0 border-b px-6 py-4 text-left">
                         <SheetTitle className="text-xl">Current Bill</SheetTitle>
                     </SheetHeader>
-                    <div className="min-h-0 flex-1 overflow-hidden p-3">
+                    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
                         <CurrentBill 
                             billItems={items} 
                             activeBill={activeBill}

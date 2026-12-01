@@ -383,7 +383,7 @@ export function CurrentBill({
   const customerName = selectedStudent?.name || activeBill?.studentName || 'Walk-in Customer';
 
   return (
-    <Card className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border bg-card shadow-sm">
+    <Card className="flex min-h-0 flex-col rounded-2xl border bg-card shadow-sm md:h-full md:overflow-hidden">
       <CardHeader className="shrink-0 border-b bg-[#111827] px-4 py-4 text-white">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -405,9 +405,9 @@ export function CurrentBill({
         </div>
       </CardHeader>
 
-      <CardContent className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden pt-0">
-        <div className="min-h-[150px] flex-1 overflow-hidden">
-          <ScrollArea className="h-full pr-4 -mr-4">
+      <CardContent className="flex flex-col gap-4 pt-0 md:min-h-0 md:flex-1 md:overflow-hidden">
+        <div className="md:min-h-[150px] md:flex-1 md:overflow-hidden">
+          <ScrollArea className="pr-4 -mr-4 md:h-full">
               <div className="space-y-4 pt-4">
                   {billItems.length === 0 ? (
                       <div className="rounded-2xl border border-dashed bg-muted/30 px-4 py-10 text-center text-muted-foreground">
@@ -503,7 +503,7 @@ export function CurrentBill({
         </div>
       </CardContent>
 
-      <CardFooter className="max-h-[46vh] shrink-0 flex-col !items-stretch space-y-4 overflow-y-auto border-t bg-muted/25 px-4 py-4 sm:max-h-none sm:overflow-visible sm:px-5">
+      <CardFooter className="shrink-0 flex-col !items-stretch space-y-4 border-t bg-muted/25 px-4 py-4 sm:px-5">
 
         <Collapsible open={isNotesOpen} onOpenChange={setIsNotesOpen}>
           <CollapsibleTrigger asChild>
