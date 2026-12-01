@@ -3,24 +3,16 @@
 import Link from 'next/link';
 import {
   ArrowRight,
-  BriefcaseBusiness,
   CarFront,
   CalendarDays,
   Clock3,
-  CreditCard,
-  History,
-  MapPin,
-  Download,
   ReceiptText,
-  Settings,
-  Upload,
   Users,
   Wallet,
 } from 'lucide-react';
 import type { ElementType } from 'react';
 import { useMemo, useState } from 'react';
 import { format } from 'date-fns';
-import { NotificationsSheet } from '@/components/layout/notifications-sheet';
 import { useEvents } from '@/hooks/use-events';
 import { usePayments } from '@/hooks/use-payments';
 import { useStudents } from '@/hooks/use-students';
@@ -82,29 +74,6 @@ export function HomeMenu() {
 
   return (
     <div className="mx-auto flex min-w-0 w-full max-w-6xl flex-col gap-5 overflow-x-hidden pb-32">
-      <section className="rounded-[28px] border border-white/80 bg-card px-3 py-5 shadow-elevated sm:px-6 sm:py-6">
-        <div className="mb-5 flex items-center justify-between gap-3 px-1 sm:mb-6">
-          <div>
-            <h2 className="text-xl font-black tracking-tight text-foreground sm:text-2xl">Quick actions</h2>
-            <p className="mt-1 text-xs text-muted-foreground">Open the tools you use most.</p>
-          </div>
-          <ArrowRight className="h-5 w-5 text-primary" aria-hidden="true" />
-        </div>
-        <div className="grid grid-cols-4 gap-x-1 gap-y-6 sm:grid-cols-5 sm:gap-x-3 lg:grid-cols-10">
-          <ActionTile href="/app/students" icon={Users} label="Students" />
-          <ActionTile href="/app/students/map" icon={MapPin} label="Student Map" />
-          <ActionTile href="/app/offline" icon={Download} label="Offline" />
-          <ActionTile href="/app/schedule" icon={CalendarDays} label="Schedule" />
-          <ActionTile href="/app/payments" icon={Wallet} label="POS" />
-          <ActionTile href="/app/payments/history" icon={History} label="History" />
-          <ActionTile href="/app/services" icon={BriefcaseBusiness} label="Services" />
-          {canManageTenant && <ActionTile href="/app/billing" icon={CreditCard} label="Billing" />}
-          <ActionTile href="/app/settings?tab=import-export" icon={Upload} label="Import" />
-          <NotificationsTile />
-          <ActionTile href="/app/settings" icon={Settings} label="Settings" />
-        </div>
-      </section>
-
       <section className="flex items-end justify-between gap-3 px-1">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Your workspace</p>
@@ -373,28 +342,6 @@ function MetricCard({
       <p className="text-xs font-semibold text-muted-foreground">{label}</p>
       <p className="mt-1 truncate text-2xl font-black tracking-tight text-foreground">{value}</p>
       <p className="mt-1 truncate text-[11px] text-muted-foreground">{detail}</p>
-    </div>
-  );
-}
-
-function ActionTile({ href, icon: Icon, label }: { href: string; icon: ElementType; label: string }) {
-  return (
-    <Link
-      href={href}
-      className="group flex min-w-0 flex-col items-center gap-2 rounded-2xl px-1 py-1 text-center outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.98]"
-    >
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/[0.07] text-primary transition-colors group-hover:bg-primary/[0.12] sm:h-14 sm:w-14">
-        <Icon className="h-7 w-7 stroke-[1.8] sm:h-8 sm:w-8" />
-      </div>
-      <span className="max-w-full text-[11px] font-semibold leading-tight text-foreground sm:text-xs">{label}</span>
-    </Link>
-  );
-}
-
-function NotificationsTile() {
-  return (
-    <div className="min-w-0">
-      <NotificationsSheet triggerType="tile" className="h-full" />
     </div>
   );
 }

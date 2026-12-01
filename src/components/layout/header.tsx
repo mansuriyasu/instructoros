@@ -15,6 +15,7 @@ import { BriefcaseBusiness, CreditCard, Settings } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { WorkspaceSwitcher } from "./workspace-switcher";
+import { MobileMenu } from "./mobile-menu";
 
 export function Header() {
   const { user } = useUser();
@@ -27,7 +28,10 @@ export function Header() {
       {/* Date — hidden on small screens where Logo is shown instead */}
       <div className="hidden text-[13px] font-medium text-[#8A8E96] lg:block">{dateLabel}</div>
 
-      <Logo className="lg:hidden" imageClassName="text-xl" />
+      <div className="flex items-center gap-1 lg:hidden">
+        <MobileMenu />
+        <Logo imageClassName="text-xl" />
+      </div>
 
       <div className="flex items-center gap-3">
         <NotificationsSheet triggerType="icon" />
