@@ -35,7 +35,7 @@ export function SettingsClientPage() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-[22px] border border-white/75 bg-card p-5 shadow-elevated sm:p-7">
+      <div className="hidden rounded-[22px] border border-white/75 bg-card p-5 shadow-elevated sm:p-7 lg:block">
         <div>
           <h1 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl">
             Settings

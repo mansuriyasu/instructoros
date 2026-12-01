@@ -84,8 +84,8 @@ export function ServiceList() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex items-center justify-end lg:justify-between">
+        <div className="hidden lg:block">
           <h1 className="text-2xl font-bold tracking-tight">Services</h1>
           <p className="text-muted-foreground">Manage your offered services and packages.</p>
         </div>

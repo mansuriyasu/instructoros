@@ -296,7 +296,7 @@ function StudentMap({ scope }: { scope: string }) {
             <ArrowLeft />
           </Link>
         </Button>
-        <div>
+        <div className="hidden lg:block">
           <h1 className="text-2xl font-bold">Student Map</h1>
           <p className="text-sm text-muted-foreground">
             Find your active and booked students at a glance.
