@@ -126,7 +126,8 @@ export async function POST(req: NextRequest) {
           id: doc.id,
           start: String(event.start || ''),
           end: String(event.end || ''),
-          address: event.studentId ? studentAddressById.get(String(event.studentId)) : undefined,
+          address: String(event.customPickupAddress || '').trim()
+            || (event.studentId ? studentAddressById.get(String(event.studentId)) : undefined),
         };
       })
       .filter(event => event.start.startsWith(date) && event.end && event.end > event.start && event.id);

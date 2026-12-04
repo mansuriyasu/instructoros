@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
       }
       const signature = calendarSyncSignature(event);
       // Always use current database fields, never a queued browser payload.
-      const payload = storedCalendarPayload({ ...event, studentAddress: String(student?.address || '') });
+      const payload = storedCalendarPayload({ ...event, studentAddress: String(event.customPickupAddress || '').trim() || String(student?.address || '') });
       // A reschedule can move outside the old date window. Recover its mapping
       // by stable appointment ID before considering creation of another event.
       const googleEventId = event.googleEventIds?.[actor.uid] || event.googleEventId

@@ -404,6 +404,7 @@ export function ScheduleView() {
       studentId: event.studentId,
       studentName: event.studentName,
       studentAddress: event.studentAddress,
+      customPickupAddress: event.customPickupAddress?.trim() || null,
       services: event.services || [],
       notes: event.notes,
     };

@@ -131,7 +131,10 @@ export interface CalendarEvent {
   end: string;   // ISO 8601
   studentId: string | null;
   studentName: string;
+  /** Pickup used on screen: the custom pickup when set, else the student's home. Derived, never saved. */
   studentAddress?: string;
+  /** Saved pickup for this lesson only, when it differs from the student's home address. */
+  customPickupAddress?: string | null;
   services: { id: string; name: string; price?: number; cost?: number; discount?: number; }[];
   notes?: string;
   googleEventId?: string;

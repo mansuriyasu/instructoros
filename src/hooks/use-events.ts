@@ -97,7 +97,8 @@ export function useEvents(startDate?: Date, endDate?: Date, options: UseEventsOp
       const student = allStudents.find(s => s.id === event.studentId);
       return {
         ...event,
-        studentAddress: student?.address,
+        // A lesson-specific pickup wins over the student's home address.
+        studentAddress: event.customPickupAddress?.trim() || student?.address,
       };
     });
   }, [events, allStudents]);
