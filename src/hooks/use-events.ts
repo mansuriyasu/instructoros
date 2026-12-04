@@ -14,6 +14,7 @@ import {
 } from '@/firebase';
 import { collection, doc, query, where, orderBy } from 'firebase/firestore';
 import { useStudents } from './use-students';
+import { getLessonPickupAddress } from '@/lib/pickup';
 
 type UseEventsOptions = {
   load?: boolean;
@@ -97,7 +98,7 @@ export function useEvents(startDate?: Date, endDate?: Date, options: UseEventsOp
       const student = allStudents.find(s => s.id === event.studentId);
       return {
         ...event,
-        studentAddress: student?.address,
+        studentAddress: getLessonPickupAddress(event, student?.address),
       };
     });
   }, [events, allStudents]);

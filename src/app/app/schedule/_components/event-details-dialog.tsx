@@ -29,6 +29,7 @@ import {
 import { cn, getServiceColorName } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 import { AddressActions, NavigateMenu } from '@/components/navigation/address-navigation';
+import { hasCustomPickup } from '@/lib/pickup';
 
 interface EventDetailsDialogProps {
   isOpen: boolean;
@@ -209,7 +210,12 @@ export function EventDetailsDialog({
                 </div>
               ) : (
                 <div className="rounded-2xl border bg-[#f7fbff] p-4">
-                  <div className="mb-2 flex items-center gap-2 font-semibold"><MapPin className="h-5 w-5 text-sky-600" /> Pickup address</div>
+                  <div className="mb-2 flex items-center gap-2 font-semibold">
+                    <MapPin className="h-5 w-5 text-sky-600" /> Pickup address
+                    {hasCustomPickup(event) && (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">Not home</span>
+                    )}
+                  </div>
                   {event.studentAddress ? (
                     <>
                       <NavigateMenu address={event.studentAddress}>

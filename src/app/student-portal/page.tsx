@@ -290,7 +290,7 @@ export default function StudentPortalPage() {
                       .join(", ") || event.title}
                   </p>
                   <p className="text-sm text-slate-500">
-                    {event.studentAddress || "Pickup address on file"} ·{" "}
+                    {event.customPickupAddress || student.address || "Pickup address on file"} ·{" "}
                     {event.lessonStatus || "scheduled"}
                   </p>
                 </div>

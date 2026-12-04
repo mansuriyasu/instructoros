@@ -34,7 +34,8 @@ import { CalendarEvent, InstructorOption } from '@/lib/types';
 import { useStudents } from '@/hooks/use-students';
 import { useServices } from '@/hooks/use-services';
 import { format, setHours, setMinutes, parse, addMinutes, differenceInMinutes } from 'date-fns';
-import { CalendarDays, Clock3, MessageSquareText, Trash2, Plus, Loader2, X } from 'lucide-react';
+import { CalendarDays, Clock3, MapPin, MessageSquareText, Trash2, Plus, Loader2, X } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -133,6 +134,10 @@ export function EventDialog({
   const watchedDate = useWatch({ control: form.control, name: 'date' });
   const watchedStudentId = useWatch({ control: form.control, name: 'studentId' });
   const [missingAddress, setMissingAddress] = useState('');
+  // A lesson can start somewhere other than home (school, work, a parent's place).
+  const [useCustomPickup, setUseCustomPickup] = useState(false);
+  const [customPickup, setCustomPickup] = useState('');
+  const [customPickupError, setCustomPickupError] = useState('');
   const [serviceWarning, setServiceWarning] = useState('');
 
   const selectedStudentForAddress = useMemo(() => {
@@ -185,6 +190,10 @@ export function EventDialog({
       setIsNotesOpen(false);
       setMissingAddress('');
       setServiceWarning('');
+      const savedCustomPickup = event?.customPickupAddress?.trim() || '';
+      setUseCustomPickup(Boolean(savedCustomPickup));
+      setCustomPickup(savedCustomPickup);
+      setCustomPickupError('');
     }
   }, [event, selectedDate, isOpen, form, role, user, instructors, canManageInstructorSchedules, initialStudentId]);
 
@@ -236,7 +245,9 @@ export function EventDialog({
         const finalStudentId = data.studentId === 'none' ? null : data.studentId;
 
         const selectedStudent = students?.find(s => s.id === finalStudentId);
-        const addressToUse = selectedStudent?.address?.trim() || missingAddress.trim();
+        const homeAddress = selectedStudent?.address?.trim() || missingAddress.trim();
+        const customPickupAddress = selectedStudent && useCustomPickup ? customPickup.trim() : '';
+        const addressToUse = customPickupAddress || homeAddress;
         const selectedServices = data.services?.filter(service => service.id && service.id !== 'none') ?? [];
         const selectedInstructorId = data.instructorId || null;
 
@@ -257,7 +268,12 @@ export function EventDialog({
           return;
         }
 
-        if (selectedStudent && !addressToUse) {
+        if (selectedStudent && useCustomPickup && !customPickupAddress) {
+          setCustomPickupError('Enter the pickup location, or choose Home address.');
+          return;
+        }
+
+        if (selectedStudent && !homeAddress) {
           form.setError('studentId', {
             type: 'manual',
             message: 'This student has no address. Please add an address before scheduling.',
@@ -265,8 +281,8 @@ export function EventDialog({
           return;
         }
 
-        if (selectedStudent && !selectedStudent.address?.trim() && addressToUse) {
-          await updateStudent({ id: selectedStudent.id, address: addressToUse });
+        if (selectedStudent && !selectedStudent.address?.trim() && homeAddress) {
+          await updateStudent({ id: selectedStudent.id, address: homeAddress });
         }
 
         const eventData = {
@@ -277,6 +293,7 @@ export function EventDialog({
           studentId: finalStudentId,
           studentName: selectedStudent?.name ?? 'N/A',
           studentAddress: addressToUse || undefined,
+          customPickupAddress: customPickupAddress || null,
           services: selectedServices.map(service => {
               const serviceDetails = allServices.find(item => item.id === service.id || item.name === service.name);
               return {
@@ -397,6 +414,71 @@ export function EventDialog({
                 <p className="mt-2 text-xs text-amber-800">
                   This student profile has no address. The address you enter here will be saved to the profile and used for this schedule.
                 </p>
+              </div>
+            )}
+
+            {selectedStudentForAddress && (
+              <div className="rounded-xl border border-border/60 bg-card p-4">
+                <div className="mb-3 flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-[#C9A84C]" />
+                  <p className="text-sm font-semibold">Pickup location</p>
+                </div>
+                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Pickup location">
+                  {[
+                    { custom: false, label: 'Home address' },
+                    { custom: true, label: 'Different place' },
+                  ].map(option => (
+                    <button
+                      key={option.label}
+                      type="button"
+                      role="radio"
+                      aria-checked={useCustomPickup === option.custom}
+                      onClick={() => {
+                        setUseCustomPickup(option.custom);
+                        setCustomPickupError('');
+                      }}
+                      className={cn(
+                        'h-10 rounded-xl border px-3 text-sm font-medium transition-colors',
+                        useCustomPickup === option.custom
+                          ? 'border-[#C9A84C] bg-[#C9A84C]/10 text-foreground'
+                          : 'border-border bg-background text-muted-foreground hover:bg-muted/50'
+                      )}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+                {useCustomPickup ? (
+                  <div className="mt-3">
+                    <AddressAutocompleteInput
+                      id="custom-pickup-address"
+                      aria-label="Pickup address for this lesson"
+                      value={customPickup}
+                      onChange={(event) => {
+                        setCustomPickup(event.target.value);
+                        setCustomPickupError('');
+                      }}
+                      onAddressSelect={(address) => {
+                        setCustomPickup(address);
+                        setCustomPickupError('');
+                      }}
+                      placeholder="School, work, or another address"
+                    />
+                    {customPickupError ? (
+                      <p className="mt-2 text-xs font-medium text-destructive">{customPickupError}</p>
+                    ) : (
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        Only for this lesson. The student&apos;s home address stays the same.
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  selectedStudentForAddress.address?.trim() && (
+                    <p className="mt-3 truncate text-xs text-muted-foreground" title={selectedStudentForAddress.address}>
+                      {selectedStudentForAddress.address}
+                    </p>
+                  )
+                )}
               </div>
             )}
 
