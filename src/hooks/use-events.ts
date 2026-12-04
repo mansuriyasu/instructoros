@@ -14,7 +14,6 @@ import {
 } from '@/firebase';
 import { collection, doc, query, where, orderBy } from 'firebase/firestore';
 import { useStudents } from './use-students';
-import { getLessonPickupAddress } from '@/lib/pickup';
 
 type UseEventsOptions = {
   load?: boolean;
@@ -98,7 +97,8 @@ export function useEvents(startDate?: Date, endDate?: Date, options: UseEventsOp
       const student = allStudents.find(s => s.id === event.studentId);
       return {
         ...event,
-        studentAddress: getLessonPickupAddress(event, student?.address),
+        // A lesson-specific pickup wins over the student's home address.
+        studentAddress: event.customPickupAddress?.trim() || student?.address,
       };
     });
   }, [events, allStudents]);
