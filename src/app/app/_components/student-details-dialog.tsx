@@ -720,8 +720,8 @@ export function StudentDetailsDialog({
             />
             <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[#C9A84C]/20 to-transparent rounded-full blur-3xl -translate-y-1/2 translate-x-1/3" />
 
-            <div className="flex justify-between items-start relative z-10">
-              <div className="flex items-center gap-4 sm:gap-5">
+            <div className="flex justify-between items-start gap-2 relative z-10">
+              <div className="flex min-w-0 items-center gap-4 sm:gap-5">
                 <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-full flex items-center justify-center text-2xl sm:text-3xl font-bold shadow-xl border-4 border-[#0D1B2A] ring-2 ring-white/10 shrink-0 overflow-hidden relative group">
                   {student.avatarUrl ? (
                     <img
@@ -735,8 +735,8 @@ export function StudentDetailsDialog({
                     </div>
                   )}
                 </div>
-                <div className="space-y-1">
-                  <DialogTitle className="text-2xl sm:text-3xl font-bold tracking-tight text-white leading-none">
+                <div className="min-w-0 space-y-1">
+                  <DialogTitle className="break-words text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
                     {student.name || "Student"}
                   </DialogTitle>
                   <div className="flex flex-wrap items-center gap-2 sm:gap-3 pt-1">
@@ -774,43 +774,37 @@ export function StudentDetailsDialog({
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <Button
-                  onClick={handleSaveToContacts}
-                  variant="ghost"
-                  size="icon"
-                  className="text-white hover:bg-white/10 h-9 w-9 rounded-full"
-                  title="Save to Contacts"
-                >
-                  <UserPlus className="h-5 w-5" />
-                </Button>
-                <Button
-                  onClick={handleAddToBill}
-                  className="bg-[#C9A84C] text-[#0D1B2A] hover:bg-[#F0D080] shadow-md font-semibold border-0 hidden sm:flex h-9 rounded-full px-4"
-                >
-                  <Plus className="h-4 w-4 mr-1.5" /> New Bill
-                </Button>
-                <Button
-                  onClick={handleAddToBill}
-                  size="icon"
-                  className="bg-[#C9A84C] text-[#0D1B2A] hover:bg-[#F0D080] shadow-md border-0 sm:hidden h-9 w-9 rounded-full"
-                >
-                  <Plus className="h-4 w-4" />
-                </Button>
+              <div className="flex items-center gap-1 shrink-0">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="ghost"
                       size="icon"
                       className="text-white hover:bg-white/10 h-9 w-9 rounded-full"
+                      title="More actions"
+                      aria-label="More actions"
                     >
                       <MoreVertical className="h-5 w-5" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
                     align="end"
-                    className="w-48 rounded-xl p-1.5 shadow-xl"
+                    className="w-52 rounded-xl p-1.5 shadow-xl"
                   >
+                    <DropdownMenuItem
+                      onClick={handleAddToBill}
+                      className="rounded-md cursor-pointer"
+                    >
+                      <Plus className="mr-2 h-4 w-4" />
+                      <span className="font-medium">New Bill</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={handleSaveToContacts}
+                      className="rounded-md cursor-pointer"
+                    >
+                      <UserPlus className="mr-2 h-4 w-4" />
+                      <span className="font-medium">Save to Contacts</span>
+                    </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => profileScanInputRef.current?.click()}
                       disabled={isScanningLicense}

@@ -38,7 +38,8 @@ function useCopyAddress(address: string) {
 
 /**
  * Wraps a trigger (address, navigate icon) in a menu that asks which app to
- * open. Non-modal so it never locks the page while the phone switches apps.
+ * open. Non-modal so it never locks the page while the phone switches apps,
+ * which also means it must not close when a surrounding popup takes focus.
  */
 export function NavigateMenu({ address, children }: { address: string; children: ReactNode }) {
   const copyAddress = useCopyAddress(address);
@@ -48,7 +49,16 @@ export function NavigateMenu({ address, children }: { address: string; children:
       <DropdownMenuTrigger asChild onClick={stopPropagation}>
         {children}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56 rounded-xl p-1.5" onClick={stopPropagation}>
+      <DropdownMenuContent
+        align="end"
+        // pointer-events-auto: an open popup turns taps off on <body>, and a
+        // non-modal menu doesn't turn them back on for itself.
+        className="pointer-events-auto w-56 rounded-xl p-1.5"
+        onClick={stopPropagation}
+        // Inside a popup, the popup pulls focus back as soon as this opens.
+        // Ignore that so the menu stays open; tapping outside or Escape still closes it.
+        onFocusOutside={event => event.preventDefault()}
+      >
         <DropdownMenuLabel className="truncate text-xs font-medium text-muted-foreground">{address}</DropdownMenuLabel>
         {NAVIGATION_APPS.map(({ id, label }) => {
           const Icon = APP_ICONS[id];
