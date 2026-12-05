@@ -36,7 +36,7 @@ type ExamScanResult = {
   };
 };
 
-async function scanExamPhoto(photoDataUri: string): Promise<ExamScanResult> {
+export async function scanExamPhoto(photoDataUri: string): Promise<ExamScanResult> {
   const authenticatedHeaders = await getAuthenticatedHeaders();
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -83,7 +83,7 @@ async function scanExamPhoto(photoDataUri: string): Promise<ExamScanResult> {
   throw new Error('Could not connect to the scan service. Please try again.');
 }
 
-function getStudentFirstName(fullName: string) {
+export function getStudentFirstName(fullName: string) {
   const normalizedName = fullName.trim();
   if (!normalizedName) return 'Student';
 
@@ -94,7 +94,7 @@ function getStudentFirstName(fullName: string) {
   return nameAfterComma?.split(/\s+/)[0] || 'Student';
 }
 
-function getExamClass(serviceName: string, student?: { licenseType?: string; roadTest?: { testType: 'G2' | 'G' } }) {
+export function getExamClass(serviceName: string, student?: { licenseType?: string; roadTest?: { testType: 'G2' | 'G' } }) {
   if (/\bG2\b/i.test(serviceName)) return 'G2';
   if (/\bG\b/i.test(serviceName)) return 'G';
   if (student?.roadTest?.testType) return student.roadTest.testType;

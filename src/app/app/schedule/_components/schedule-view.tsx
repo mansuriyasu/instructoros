@@ -33,11 +33,13 @@ import { WeekView } from './week-view';
 import { DayView } from './day-view';
 import { EventDetailsDialog } from './event-details-dialog';
 import { ExamSchedulerDialog } from './exam-scheduler-dialog';
+import { GroupExamTripDialog } from './group-exam-trip-dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ListView } from './list-view';
 import { storedCalendarPayload } from '@/lib/google-calendar-sync';
 import { useCalendarReconciliation } from '@/hooks/use-calendar-reconciliation';
 import { useGoogleCalendar } from '@/hooks/use-google-calendar';
-import { AlertTriangle, CalendarDays, Car, MapPin, Sparkles } from 'lucide-react';
+import { AlertTriangle, CalendarDays, Car, MapPin, Route, Sparkles, UserRound } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { getAuthenticatedHeaders } from '@/lib/authenticated-fetch';
@@ -88,10 +90,13 @@ export function ScheduleView() {
   const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
   const [isDetailsDialogOpen, setIsDetailsDialogOpen] = useState(false);
   const [isExamDialogOpen, setIsExamDialogOpen] = useState(false);
+  const [isTripDialogOpen, setIsTripDialogOpen] = useState(false);
 
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
   const [conflictData, setConflictData] = useState<{
     eventData: Omit<CalendarEvent, 'id'> | CalendarEvent;
+    /** Set when saving a group road test trip: every booking is saved together. */
+    tripEvents?: Omit<CalendarEvent, 'id'>[];
     sendEmail: boolean;
     overlapList: string[];
     travelWarnings: string[];
@@ -220,6 +225,7 @@ export function ScheduleView() {
   const isScheduleOverlayOpen = isFormDialogOpen
     || isDetailsDialogOpen
     || isExamDialogOpen
+    || isTripDialogOpen
     || Boolean(conflictData)
     || Boolean(missingEmailStudent);
 
@@ -599,6 +605,8 @@ export function ScheduleView() {
     const instructorId = eventData.instructorId || null;
     return allEvents
       .filter(event => event.id !== eventId)
+      // Bookings on the same group trip share the car and overlap on purpose.
+      .filter(event => !eventData.examTripId || event.examTripId !== eventData.examTripId)
       .filter(event => (event.instructorId || null) === instructorId)
       .filter(event => (event.lessonStatus || 'scheduled') !== 'cancelled');
   };
@@ -751,6 +759,43 @@ export function ScheduleView() {
     }
 
     await performSaveEvent(eventWithInstructor, sendEmail);
+  };
+
+  const performSaveTrip = async (tripEvents: Omit<CalendarEvent, 'id'>[], sendEmail: boolean) => {
+    setConflictData(null);
+    const missingEmail: string[] = [];
+    for (const eventData of tripEvents) {
+      const docRef = await addEvent(eventData);
+      const savedEventId = docRef?.id;
+      void ensureStudentAssignedToInstructor(eventData.studentId, eventData.instructorId);
+      if (eventData.studentId) void updateStudent({ id: eventData.studentId, status: 'booked' });
+      await syncGoogleEventAfterLocalSave(savedEventId, eventData);
+      if (!sendEmail) continue;
+      const student = allStudents?.find(item => item.id === eventData.studentId);
+      if (student && !student.email?.trim()) missingEmail.push(student.name);
+      else void sendLessonEmail(savedEventId ? { ...eventData, id: savedEventId } as CalendarEvent : eventData, false);
+    }
+    setIsTripDialogOpen(false);
+    if (missingEmail.length) {
+      toast({ title: 'Some emails not sent', description: `No email saved for ${missingEmail.join(', ')}.` });
+    }
+  };
+
+  /** Saves every booking of a group trip; returns false when waiting on the overlap check. */
+  const handleSaveExamTrip = async (tripEvents: Omit<CalendarEvent, 'id'>[], sendEmail: boolean) => {
+    const withInstructor = tripEvents.map(eventData => ({
+      ...eventData,
+      instructorId: eventData.instructorId || user?.uid || null,
+    }));
+    const overlapList = [...new Set(withInstructor.flatMap(eventData => checkScheduleOverlap(eventData)
+      .map(event => `${event.studentName}: ${format(new Date(event.start), 'h:mm a')} - ${format(new Date(event.end), 'h:mm a')}`)))]
+      .slice(0, 4);
+    if (overlapList.length > 0) {
+      setConflictData({ eventData: withInstructor[0], tripEvents: withInstructor, sendEmail, overlapList, travelWarnings: [] });
+      return false;
+    }
+    await performSaveTrip(withInstructor, sendEmail);
+    return true;
   };
 
   const performSaveEvent = async (eventData: Omit<CalendarEvent, 'id'> | CalendarEvent, sendEmail: boolean) => {
@@ -927,16 +972,27 @@ export function ScheduleView() {
                 <Sparkles className="h-4 w-4 text-purple-600" />
                 <span className="hidden sm:inline">Optimize Timing</span>
               </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setIsExamDialogOpen(true)}
-                aria-label="Schedule exam"
-                className="h-10 gap-2 rounded-full border-border bg-secondary/45 text-foreground shadow-inner hover:bg-secondary"
-              >
-                <Car className="h-4 w-4" />
-                <span className="hidden sm:inline">Schedule Exam</span>
-              </Button>
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    aria-label="Schedule exam"
+                    className="h-10 gap-2 rounded-full border-border bg-secondary/45 text-foreground shadow-inner hover:bg-secondary"
+                  >
+                    <Car className="h-4 w-4" />
+                    <span className="hidden sm:inline">Schedule Exam</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-60">
+                  <DropdownMenuItem onSelect={() => setIsExamDialogOpen(true)} className="gap-2 py-2.5">
+                    <UserRound className="h-4 w-4" /> One student
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setIsTripDialogOpen(true)} className="gap-2 py-2.5">
+                    <Route className="h-4 w-4" /> Group trip (several students)
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
               <Button onClick={handleAddNewClick} className="h-10 gap-2 rounded-full shadow-elevated">
                 <Plus className="h-4 w-4" />
                 <span>Add</span>
@@ -1087,6 +1143,15 @@ export function ScheduleView() {
         canManageInstructorSchedules={isSchoolTenant && canManageTenant}
       />
 
+      <GroupExamTripDialog
+        isOpen={isTripDialogOpen}
+        onOpenChange={setIsTripDialogOpen}
+        onSaveTrip={handleSaveExamTrip}
+        initialDate={currentDate}
+        instructors={isSchoolTenant ? instructorOptions : []}
+        canManageInstructorSchedules={isSchoolTenant && canManageTenant}
+      />
+
       <MissingEmailDialog
         isOpen={!!missingEmailStudent}
         student={missingEmailStudent}
@@ -1147,7 +1212,11 @@ export function ScheduleView() {
             <AlertDialogAction className="w-full rounded-xl bg-[#C9A84C] font-semibold text-[#0D1B2A] hover:bg-[#F0D080] sm:w-auto" onClick={() => {
               const pendingConflict = conflictData;
               setConflictData(null);
-              if (pendingConflict) {
+              if (pendingConflict?.tripEvents) {
+                void performSaveTrip(pendingConflict.tripEvents, pendingConflict.sendEmail).then(() => {
+                  toast({ title: 'Trip saved', description: `${pendingConflict.tripEvents!.length} road test bookings added.` });
+                });
+              } else if (pendingConflict) {
                 performSaveEvent(pendingConflict.eventData, pendingConflict.sendEmail);
               }
             }}>
