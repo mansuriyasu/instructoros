@@ -277,6 +277,11 @@ export function DayView({ currentDate, events, loading, onEventClick, onSlotClic
           <p className={cn("min-w-0 flex-1 truncate font-semibold", compact ? "text-sm" : "text-base")}>
             {event.studentName !== 'N/A' ? event.studentName : event.title}
           </p>
+{event.examTripId && (
+            <span className="shrink-0 rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-indigo-700">
+              Group trip
+            </span>
+          )}
           {lessonStatusLabel && (
             <span className={cn(
               "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide",

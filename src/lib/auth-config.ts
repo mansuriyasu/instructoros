@@ -12,6 +12,8 @@ export type AppUserProfile = {
   displayName?: string;
   activeTenantId?: string;
   tenantIds?: string[];
+  /** Where this user's group road test trips start (usually their home). */
+  tripStartAddress?: string;
   createdAt: string;
   updatedAt: string;
 };

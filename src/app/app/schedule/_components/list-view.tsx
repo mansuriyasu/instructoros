@@ -114,6 +114,11 @@ export function ListView({ currentDate, events, loading, onEventClick, onEvaluat
                     <p className="font-semibold text-base leading-tight">
                       {event.studentName !== 'N/A' ? event.studentName : event.title}
                     </p>
+                    {event.examTripId && (
+                      <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-indigo-700">
+                        Group trip
+                      </span>
+                    )}
                     {lessonStatusLabel && (
                       <span className={cn(
                         "rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide",

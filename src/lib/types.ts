@@ -135,6 +135,8 @@ export interface CalendarEvent {
   studentAddress?: string;
   /** Saved pickup for this lesson only, when it differs from the student's home address. */
   customPickupAddress?: string | null;
+  /** Shared by every booking of one group road test trip (one car, several students). */
+  examTripId?: string;
   services: { id: string; name: string; price?: number; cost?: number; discount?: number; }[];
   notes?: string;
   googleEventId?: string;

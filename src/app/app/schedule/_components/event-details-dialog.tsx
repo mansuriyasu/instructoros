@@ -153,6 +153,7 @@ export function EventDetailsDialog({
                 <DialogTitle className="truncate text-xl sm:text-2xl">{isBlockedSlot ? 'Blocked time' : event.studentName}</DialogTitle>
                 <DialogDescription className="mt-2 flex flex-wrap items-center gap-2">
                   <span className="rounded-full border bg-muted/40 px-2.5 py-1 text-xs font-semibold text-foreground">{eventLabel}</span>
+                  {event.examTripId && <span className="rounded-full bg-indigo-100 px-2.5 py-1 text-xs font-semibold text-indigo-700">Group trip</span>}
                   {instructorName && <span className="text-xs text-muted-foreground">{instructorName}</span>}
                 </DialogDescription>
               </div>
