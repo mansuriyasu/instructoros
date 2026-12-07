@@ -6,6 +6,7 @@ import { useStudents } from '@/hooks/use-students';
 import { useEvents } from '@/hooks/use-events';
 import { CalendarEvent, Student, StudentStatus } from '@/lib/types';
 import { StudentCard } from './student-card';
+import { comparePinned } from '@/lib/student-pin';
 import { StudentGridHeader } from './student-grid-header';
 import { StudentDetailsDialog } from './student-details-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -164,6 +165,8 @@ export function StudentGrid() {
     }
 
     return studentList.sort((a, b) => {
+      const pinnedDifference = comparePinned(a, b);
+      if (pinnedDifference) return pinnedDifference;
       const unreadDifference = Number(unreadRegistrationByStudentId.has(b.id)) - Number(unreadRegistrationByStudentId.has(a.id));
       if (unreadDifference) return unreadDifference;
       const recentDifference = Number(recentRegistrationIds.has(b.id)) - Number(recentRegistrationIds.has(a.id));
@@ -220,6 +223,13 @@ export function StudentGrid() {
 
   const handleScheduleStudent = (studentId: string) => {
     router.push(`/app/schedule?studentId=${encodeURIComponent(studentId)}`);
+  };
+
+  const handlePinChange = async (studentId: string, pinnedAt: string | null) => {
+    await updateStudent({ id: studentId, pinnedAt });
+    if (selectedStudent?.id === studentId) {
+      setSelectedStudent(current => (current ? { ...current, pinnedAt } : current));
+    }
   };
 
   const handleStatusChange = async (studentId: string, status: StudentStatus) => {
@@ -387,6 +397,7 @@ export function StudentGrid() {
         onEdit={handleEdit}
         onDelete={requestDelete}
         onStatusChange={handleStatusChange}
+        onPinChange={handlePinChange}
       />
       <DuplicateMergeDialog
         groups={duplicateGroups}

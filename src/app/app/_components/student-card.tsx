@@ -1,7 +1,7 @@
 'use client';
 
 import { format, formatDistanceToNow, isSameDay, isTomorrow } from 'date-fns';
-import { Calendar, MessageCircle, Phone } from 'lucide-react';
+import { Calendar, MessageCircle, Phone, Pin } from 'lucide-react';
 import { CalendarEvent, Student, StudentStatus } from '@/lib/types';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -70,6 +70,9 @@ export function StudentCard({ student, nextLesson, isNewRegistration = false, sh
           {/* Name on the left, licence class and tags in the top-right corner. */}
           <div className="flex items-start justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
+              {student.pinnedAt && (
+                <Pin className="h-4 w-4 shrink-0 fill-[#C9A84C] text-[#C9A84C]" aria-label="Pinned" />
+              )}
               <p className="line-clamp-2 break-words text-base font-bold leading-tight text-foreground" title={student.name}>
                 {student.name}
               </p>

@@ -23,6 +23,8 @@ export interface Student {
   avatarUrl?: string; // Optional face image stored as base64 or URL
   licenseImageUrl?: string; // Optional full license image URL in Firebase Storage
   tags?: string[];
+  /** When the student was pinned to the top of the student list; null/absent = not pinned. */
+  pinnedAt?: string | null;
   assignedInstructorIds?: string[];
   drivingGoal?: 'beginner' | 'g2-prep' | 'g-prep' | 'refresher' | 'other';
   experienceLevel?: 'none' | 'beginner' | 'some' | 'experienced';

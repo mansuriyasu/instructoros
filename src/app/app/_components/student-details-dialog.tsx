@@ -39,6 +39,8 @@ import {
   Tag,
   X,
   UserPlus,
+  Pin,
+  PinOff,
   Eye,
   Download,
   ImageOff,
@@ -105,6 +107,8 @@ interface StudentDetailsDialogProps {
   onEdit: (student: Student) => void;
   onDelete: (studentId: string) => void;
   onStatusChange: (studentId: string, status: StudentStatus) => void;
+  /** Pins/unpins through the parent list so it re-sorts straight away. */
+  onPinChange?: (studentId: string, pinnedAt: string | null) => Promise<void> | void;
 }
 
 const statusOptions: StudentStatus[] = [
@@ -172,6 +176,7 @@ export function StudentDetailsDialog({
   onEdit,
   onDelete,
   onStatusChange,
+  onPinChange,
 }: StudentDetailsDialogProps) {
   const { payments, updatePayment } = usePayments({ load: isOpen && !!student });
   const { events, updateEvent } = useEvents(undefined, undefined, { load: isOpen && !!student });
@@ -419,6 +424,17 @@ export function StudentDetailsDialog({
       });
     } finally {
       setIsMerging(false);
+    }
+  };
+
+  const handleTogglePin = async () => {
+    const pinnedAt = student.pinnedAt ? null : new Date().toISOString();
+    try {
+      if (onPinChange) await onPinChange(student.id, pinnedAt);
+      else await updateStudent({ id: student.id, pinnedAt });
+      toast({ title: pinnedAt ? "Pinned to top" : "Unpinned", description: student.name });
+    } catch (error) {
+      toast({ title: "Could not update pin", description: error instanceof Error ? error.message : String(error), variant: "destructive" });
     }
   };
 
@@ -797,6 +813,13 @@ export function StudentDetailsDialog({
                     >
                       <Plus className="mr-2 h-4 w-4" />
                       <span className="font-medium">New Bill</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={handleTogglePin}
+                      className="rounded-md cursor-pointer"
+                    >
+                      {student.pinnedAt ? <PinOff className="mr-2 h-4 w-4" /> : <Pin className="mr-2 h-4 w-4" />}
+                      <span className="font-medium">{student.pinnedAt ? "Unpin" : "Pin to top"}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={handleSaveToContacts}
