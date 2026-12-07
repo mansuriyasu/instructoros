@@ -16,6 +16,7 @@ const STUDENT_LIST_FIELDS = [
   'status',
   'comments',
   'tags',
+  'pinnedAt',
   'assignedInstructorIds',
   'instructorId',
   'registrationDate',
