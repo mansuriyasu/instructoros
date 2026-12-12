@@ -63,6 +63,8 @@ import {
 } from "@/components/ui/table";
 import { formatCurrency, cn } from "@/lib/utils";
 import { getStudentPackageData } from "@/lib/package-utils";
+import { buildStudentRecord } from "@/lib/student-record";
+import { createStudentRecordPdf, studentRecordFileName } from "@/lib/student-record-pdf";
 import { getLessonPaymentRecordState, isLessonUnbilled } from "@/lib/payment-utils";
 import { Progress } from "@/components/ui/progress";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -178,9 +180,9 @@ export function StudentDetailsDialog({
   onStatusChange,
   onPinChange,
 }: StudentDetailsDialogProps) {
-  const { payments, updatePayment } = usePayments({ load: isOpen && !!student });
-  const { events, updateEvent } = useEvents(undefined, undefined, { load: isOpen && !!student });
-  const { evaluations } = useEvaluations(student?.id);
+  const { payments, updatePayment, loading: paymentsLoading } = usePayments({ load: isOpen && !!student });
+  const { events, updateEvent, loading: eventsLoading } = useEvents(undefined, undefined, { load: isOpen && !!student });
+  const { evaluations, loading: evaluationsLoading } = useEvaluations(student?.id);
   const { students, updateStudent, deleteStudent } = useStudents({ load: isOpen && !!student });
   const { tenant, activeTenantId } = useSession();
   const router = useRouter();
@@ -424,6 +426,53 @@ export function StudentDetailsDialog({
       });
     } finally {
       setIsMerging(false);
+    }
+  };
+
+  // Built synchronously inside the tap so iPhone treats the share sheet or new
+  // tab as a direct response to it.
+  const handleViewRecordPdf = () => {
+    if (paymentsLoading || eventsLoading || evaluationsLoading) {
+      toast({ title: "Still loading", description: "Lessons and payments are still loading. Try again in a moment." });
+      return;
+    }
+    try {
+      const record = buildStudentRecord(student, events, payments, evaluations, {
+        packageCoveredEventIds: packageData.coveredEventIds,
+      });
+      const pdf = createStudentRecordPdf(student, record, {
+        businessName: tenant?.receiptBusinessName || tenant?.name || "InstructorOS",
+        logoDataUrl: tenant?.receiptLogoDataUrl,
+        phone: tenant?.receiptPhone,
+        email: tenant?.receiptEmail,
+        website: tenant?.receiptWebsite,
+      });
+      const fileName = studentRecordFileName(student);
+      const blob = pdf.output("blob");
+      const file = new File([blob], fileName, { type: "application/pdf" });
+      const isHomeScreenApp =
+        window.matchMedia?.("(display-mode: standalone)").matches ||
+        Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
+
+      // A home-screen app can't open a PDF tab reliably on iPhone; the share
+      // sheet shows a preview with Print and Save to Files.
+      if (isHomeScreenApp && navigator.canShare?.({ files: [file] })) {
+        navigator.share({ files: [file], title: `Student record - ${student.name}` }).catch((error: unknown) => {
+          if ((error as { name?: string })?.name !== "AbortError") pdf.save(fileName);
+        });
+        return;
+      }
+
+      const url = URL.createObjectURL(blob);
+      const opened = window.open(url, "_blank");
+      if (!opened) pdf.save(fileName);
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (error) {
+      toast({
+        title: "Could not create the PDF",
+        description: error instanceof Error ? error.message : String(error),
+        variant: "destructive",
+      });
     }
   };
 
@@ -813,6 +862,13 @@ export function StudentDetailsDialog({
                     >
                       <Plus className="mr-2 h-4 w-4" />
                       <span className="font-medium">New Bill</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={handleViewRecordPdf}
+                      className="rounded-md cursor-pointer"
+                    >
+                      <FileText className="mr-2 h-4 w-4" />
+                      <span className="font-medium">View as PDF</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={handleTogglePin}
