@@ -61,6 +61,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { collection, query, where } from 'firebase/firestore';
 import { useCollection, useFirestore, useMemoFirebase, useSession } from '@/firebase';
 import type { TenantMember } from '@/lib/auth-config';
+import { isExamEvent } from '@/lib/exam-stats';
+import { findExamCentreService, getExamCentreAddress } from '@/lib/exam-centre';
 type ViewMode = 'month' | 'week' | 'day' | 'list';
 const PENDING_GOOGLE_SYNC_KEY = 'sparkon_google_calendar_pending_sync';
 const viewModes: ViewMode[] = ['day', 'week', 'month', 'list'];
@@ -132,7 +134,7 @@ export function ScheduleView() {
   const { events: allEvents, loading: isEventsLoading, addEvent, updateEvent: updateEventFirestore, deleteEvent: deleteEventFirestore } = useEvents(scheduleRangeStart, scheduleRangeEnd);
   const { students: allStudents, updateStudent } = useStudents();
   const { payments, addPayment, updatePayment, getPaymentById, loading: paymentsLoading } = usePayments();
-  const { services: allServices, loading: servicesLoading } = useServices();
+  const { services: allServices, loading: servicesLoading, updateService } = useServices();
   const {
     isConnected,
     deleteEvent: deleteGEvent,
@@ -587,6 +589,27 @@ export function ScheduleView() {
     toast({
       title: status === 'scheduled' ? 'Lesson marked scheduled' : status === 'no-show' ? 'Marked no show' : 'Lesson cancelled',
       description: 'The schedule has been updated.',
+    });
+  };
+
+  const selectedExamCentreAddress = useMemo(
+    () => (selectedEvent && isExamEvent(selectedEvent) ? getExamCentreAddress(selectedEvent, allServices, allEvents) : null),
+    [selectedEvent, allServices, allEvents],
+  );
+
+  const handleSaveExamCentreAddress = async (event: CalendarEvent, address: string) => {
+    await updateEventFirestore({ id: event.id, examCenterAddress: address });
+    setSelectedEvent({ ...event, examCenterAddress: address });
+    // Save it on the matching exam-centre service too, so future bookings there have it.
+    const centreService = findExamCentreService(allServices, event.examCenter);
+    if (centreService && !centreService.address?.trim()) {
+      await updateService({ ...centreService, address });
+    }
+    toast({
+      title: 'Test centre address saved',
+      description: centreService
+        ? `Saved for ${centreService.name}, so future road tests there have it too.`
+        : 'Saved for this road test. Add the centre under Services to reuse it.',
     });
   };
 
@@ -1116,6 +1139,8 @@ export function ScheduleView() {
         onMarkExamResult={handleMarkExamResult}
         onSendWhatsApp={handleSendWhatsAppEvent}
         onEvaluate={handleEvaluate}
+        examCentreAddress={selectedExamCentreAddress}
+        onSaveExamCentreAddress={handleSaveExamCentreAddress}
       />
 
       <EventDialog

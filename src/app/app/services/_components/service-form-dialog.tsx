@@ -37,6 +37,8 @@ import { useServiceCategories } from '@/hooks/use-service-categories';
 import { useServices } from '@/hooks/use-services';
 import { getPackageComponentsValue, isPackageService } from '@/lib/package-utils';
 import { formatCurrency } from '@/lib/utils';
+import { isExamCentreCategory } from '@/lib/exam-centre';
+import { AddressAutocompleteInput } from '@/components/address-autocomplete-input';
 
 const serviceSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -44,6 +46,7 @@ const serviceSchema = z.object({
   cost: z.coerce.number().min(0, 'Cost must be a positive number.').optional().nullable(),
   discount: z.coerce.number().min(0, 'Discount must be a positive number.').optional().nullable(),
   category: z.string().optional(),
+  address: z.string().optional(),
   durationHours: z.coerce.number().min(0).optional(),
   durationMinutes: z.coerce.number().min(0).max(59).optional(),
   isPackage: z.boolean().default(false),
@@ -82,6 +85,7 @@ export function ServiceFormDialog({ isOpen, onOpenChange, service, onSave }: Ser
       cost: 0,
       discount: 0,
       category: '',
+      address: '',
       durationHours: 0,
       durationMinutes: 0,
       isPackage: false,
@@ -91,6 +95,7 @@ export function ServiceFormDialog({ isOpen, onOpenChange, service, onSave }: Ser
 
   const isEditing = !!service;
   const isPackage = form.watch('isPackage');
+  const isExamCentre = isExamCentreCategory(form.watch('category'));
   const packageItems = form.watch('packageItems');
   const componentOptions = (services || []).filter(
     s => s.id !== service?.id && !isPackageService(s) && !packageItems.some(item => item.serviceId === s.id)
@@ -117,13 +122,14 @@ export function ServiceFormDialog({ isOpen, onOpenChange, service, onSave }: Ser
             cost: service.cost,
             discount: service.discount,
             category: service.category || '',
+            address: service.address || '',
             durationHours: hours,
             durationMinutes: minutes,
             isPackage: isPackageService(service),
             packageItems: service.packageItems || [],
           });
         } else {
-          form.reset({ name: '', price: 0, cost: 0, discount: 0, category: '', durationHours: 0, durationMinutes: 0, isPackage: false, packageItems: [] });
+          form.reset({ name: '', price: 0, cost: 0, discount: 0, category: '', address: '', durationHours: 0, durationMinutes: 0, isPackage: false, packageItems: [] });
         }
     }
   }, [service, form, isOpen]);
@@ -139,6 +145,8 @@ export function ServiceFormDialog({ isOpen, onOpenChange, service, onSave }: Ser
         discount: values.isPackage ? 0 : values.discount || 0,
         duration: duration > 0 ? duration : 0,
         category: values.category === 'none' ? '' : values.category,
+        // Only exam centres carry an address; null (not undefined) clears it in Firestore.
+        address: isExamCentreCategory(values.category) ? values.address?.trim() || null : null,
         // Empty array (not undefined) so editing a former package clears it.
         packageItems: values.isPackage ? values.packageItems : [],
       };
@@ -201,6 +209,26 @@ export function ServiceFormDialog({ isOpen, onOpenChange, service, onSave }: Ser
                 </FormItem>
               )}
             />
+            {isExamCentre && (
+              <FormField
+                control={form.control}
+                name="address"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Centre address</FormLabel>
+                    <FormControl>
+                      <AddressAutocompleteInput
+                        {...field}
+                        value={field.value || ''}
+                        onAddressSelect={address => form.setValue('address', address, { shouldDirty: true })}
+                        placeholder="Street address, for navigation"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
             <FormField
               control={form.control}
               name="isPackage"

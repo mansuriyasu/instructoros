@@ -30,6 +30,7 @@ import { cn, getServiceColorName } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 import { AddressActions, NavigateMenu } from '@/components/navigation/address-navigation';
 import { hasCustomPickup } from '@/lib/pickup';
+import { ExamNavigation } from './exam-navigation';
 
 interface EventDetailsDialogProps {
   isOpen: boolean;
@@ -48,6 +49,9 @@ interface EventDetailsDialogProps {
   onMarkExamResult?: (event: CalendarEvent, result: ExamResult | null) => void;
   onSendWhatsApp?: (event: CalendarEvent) => void;
   onEvaluate: (event: CalendarEvent) => void;
+  /** Resolved street address of this booking's test centre, if known. */
+  examCentreAddress?: string | null;
+  onSaveExamCentreAddress?: (event: CalendarEvent, address: string) => Promise<void>;
 }
 
 export function EventDetailsDialog({
@@ -63,6 +67,8 @@ export function EventDetailsDialog({
   onMarkExamResult,
   onSendWhatsApp,
   onEvaluate,
+  examCentreAddress,
+  onSaveExamCentreAddress,
 }: EventDetailsDialogProps) {
   const router = useRouter();
   const [isExamImageOpen, setIsExamImageOpen] = useState(false);
@@ -209,6 +215,15 @@ export function EventDetailsDialog({
                     </div>
                   )}
                 </div>
+              ) : null}
+              {isExamEvent ? (
+                <ExamNavigation
+                  pickupAddress={event.studentAddress}
+                  isCustomPickup={hasCustomPickup(event)}
+                  centreName={event.examCenter}
+                  centreAddress={examCentreAddress}
+                  onSaveCentreAddress={onSaveExamCentreAddress ? address => onSaveExamCentreAddress(event, address) : undefined}
+                />
               ) : (
                 <div className="rounded-2xl border bg-[#f7fbff] p-4">
                   <div className="mb-2 flex items-center gap-2 font-semibold">

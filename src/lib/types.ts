@@ -79,6 +79,8 @@ export interface Service {
   category?: string;
   duration?: number; // in minutes
   packageItems?: PackageComponent[]; // non-empty => this service is a package
+  /** Street address, for services in an exam-centre category. */
+  address?: string | null;
 }
 
 export interface ServiceCategory {
@@ -87,7 +89,7 @@ export interface ServiceCategory {
     order: number;
 }
 
-export interface BillItem extends Omit<Service, 'order' | 'discount' | 'category' | 'duration'>{
+export interface BillItem extends Omit<Service, 'order' | 'discount' | 'category' | 'duration' | 'address'>{
   billItemId: string; // To uniquely identify items in a bill
   date: string; // ISO 8601
   quantity: number;
@@ -150,6 +152,8 @@ export interface CalendarEvent {
   instructorId?: string | null;
   lessonStatus?: LessonStatus;
   examCenter?: string;
+  /** Street address of the exam centre, when added on this booking. */
+  examCenterAddress?: string | null;
   examDateTime?: string;
   examImageDataUri?: string;
   /** Road test outcome, set by the instructor after the exam. null clears it. */

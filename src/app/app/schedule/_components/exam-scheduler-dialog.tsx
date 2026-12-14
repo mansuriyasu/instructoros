@@ -189,6 +189,7 @@ export function ExamSchedulerDialog({
   }, [canManageInstructorSchedules, instructors, isOpen, selectedInstructorId]);
 
   const resolvedExamCenter = selectedExamCenterService?.name || examCenter.trim();
+  const resolvedExamCenterAddress = selectedExamCenterService?.address?.trim() || '';
 
   const showServiceRequiredToast = () => {
     toast({
@@ -304,7 +305,7 @@ export function ExamSchedulerDialog({
             const res = await fetch('/api/travel-time', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', ...(await getAuthenticatedHeaders()) },
-                body: JSON.stringify({ origin: originAddress, destination: finalExamCenter }),
+                body: JSON.stringify({ origin: originAddress, destination: resolvedExamCenterAddress || finalExamCenter }),
             });
             const result = await res.json();
             if (result.ok && result.details?.travelTimeMinutes) {
@@ -410,6 +411,7 @@ export function ExamSchedulerDialog({
             notes: `Pickup at ${student?.address || newStudentAddress}.\nTravel (${travelMins}m) -> Lesson (${lessonMins}m) -> Early Arrival (${earlyMins}m) -> Exam at ${examTime} (${examMins}m) -> Travel back (${travelMins}m).`,
             lessonStatus: 'scheduled',
             examCenter: finalExamCenter,
+            examCenterAddress: resolvedExamCenterAddress || null,
             examDateTime: examDateTime.toISOString(),
             examImageDataUri,
         }, sendEmail);

@@ -135,6 +135,9 @@ export function GroupExamTripDialog({
   const billable = useMemo(() => (services || []).filter(service => !isExamCentreService(service)).sort((a, b) => (a.order || 0) - (b.order || 0)), [services]);
   const centreService = centres.find(service => service.id === centreId) || null;
   const centreName = (centreService?.name || customCentre).trim();
+  // Drive times and navigation use the street address when the centre has one saved.
+  const centreAddress = (centreService ? centreService.address?.trim() : customCentre.trim()) || '';
+  const centreDestination = centreAddress || centreName;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -226,7 +229,7 @@ export function GroupExamTripDialog({
   const addressOf = (key: string) => studentFor(rowsByKey.get(key)!)!.address.trim();
 
   const loadLegs = async (pickupOrder: string[], driveTime: DriveTimeLookup) => {
-    const stops = [startAddress.trim(), ...pickupOrder.map(addressOf), centreName];
+    const stops = [startAddress.trim(), ...pickupOrder.map(addressOf), centreDestination];
     const minutes = await Promise.all(stops.slice(1).map((stop, index) => driveTime(stops[index], stop)));
     setMissingLegs(minutes.some(value => value === null));
     setLegs(minutes.map(value => value ?? 30));
@@ -253,7 +256,7 @@ export function GroupExamTripDialog({
       const firstExam = Math.min(...rows.map(row => examDateTime(row).getTime()));
       // Rough departure time so Google can include morning traffic.
       const departure = new Date(firstExam - 3 * 60 * 60_000);
-      const { lookup: driveTime, source } = await createDriveTimeLookup([startAddress, ...addresses, centreName], departure);
+      const { lookup: driveTime, source } = await createDriveTimeLookup([startAddress, ...addresses, centreDestination], departure);
       setLookup(() => driveTime);
       setLegSource(source);
 
@@ -384,6 +387,7 @@ export function GroupExamTripDialog({
           ].join('\n'),
           lessonStatus: 'scheduled',
           examCenter: centreName,
+          examCenterAddress: centreAddress || null,
           examDateTime: studentPlan.examStart.toISOString(),
           examTripId: tripId,
           ...(row.imageDataUri ? { examImageDataUri: row.imageDataUri } : {}),
