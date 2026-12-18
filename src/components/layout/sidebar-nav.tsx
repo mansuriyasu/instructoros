@@ -20,24 +20,25 @@ import {
 } from "lucide-react"
 import { useSession } from "@/firebase"
 import type { AppRole } from "@/lib/auth-config"
+import { TileGrid, tileClassName, type TileTone } from "@/components/ui/tile-menu"
 
 export const navItems = [
-  { href: "/app", label: "Home", icon: Home, exact: true, roles: ["schoolAdmin", "schoolInstructor", "soloInstructor", "mainAdmin"] },
-  { href: "/admin", label: "Admin", icon: Shield, roles: ["mainAdmin"] },
-  { href: "/app/team", label: "Team", icon: UserCog, roles: ["schoolAdmin", "mainAdmin"] },
-  { href: "/app/students", label: "Students", icon: Users, roles: ["schoolAdmin", "schoolInstructor", "soloInstructor", "mainAdmin"] },
-  { href: "/app/students/map", label: "Student Map", icon: MapPin, roles: ["schoolAdmin", "schoolInstructor", "soloInstructor", "mainAdmin"] },
-  { href: "/app/payments", label: "POS", icon: Wallet, match: "/app/payments", roles: ["schoolAdmin", "schoolInstructor", "soloInstructor", "mainAdmin"] },
-  { href: "/app/payments/history", label: "History", icon: History, roles: ["schoolAdmin", "schoolInstructor", "soloInstructor", "mainAdmin"] },
-  { href: "/app/schedule", label: "Schedule", icon: Calendar, roles: ["schoolAdmin", "schoolInstructor", "soloInstructor", "mainAdmin"] },
-  { href: "/app/offline", label: "Offline", icon: Download, roles: ["schoolAdmin", "schoolInstructor", "soloInstructor", "mainAdmin"] },
-  { href: "/app/services", label: "Services", icon: BriefcaseBusiness, roles: ["schoolAdmin", "soloInstructor", "mainAdmin"] },
-  { href: "/app/billing", label: "Billing", icon: CreditCard, roles: ["schoolAdmin", "soloInstructor", "mainAdmin"] },
-  { href: "/app/settings?tab=import-export", label: "Import", icon: Upload, roles: ["schoolAdmin", "soloInstructor", "mainAdmin"] },
-  { href: "/app/settings", label: "Settings", icon: Settings, roles: ["schoolAdmin", "schoolInstructor", "soloInstructor", "mainAdmin"] },
+  { href: "/app", label: "Home", tone: "yellow" as TileTone, icon: Home, exact: true, roles: ["schoolAdmin", "schoolInstructor", "soloInstructor", "mainAdmin"] },
+  { href: "/admin", label: "Admin", tone: "red" as TileTone, icon: Shield, roles: ["mainAdmin"] },
+  { href: "/app/team", label: "Team", tone: "indigo" as TileTone, icon: UserCog, roles: ["schoolAdmin", "mainAdmin"] },
+  { href: "/app/students", label: "Students", tone: "blue" as TileTone, icon: Users, roles: ["schoolAdmin", "schoolInstructor", "soloInstructor", "mainAdmin"] },
+  { href: "/app/students/map", label: "Student Map", tone: "teal" as TileTone, icon: MapPin, roles: ["schoolAdmin", "schoolInstructor", "soloInstructor", "mainAdmin"] },
+  { href: "/app/payments", label: "POS", tone: "green" as TileTone, icon: Wallet, match: "/app/payments", roles: ["schoolAdmin", "schoolInstructor", "soloInstructor", "mainAdmin"] },
+  { href: "/app/payments/history", label: "History", tone: "violet" as TileTone, icon: History, roles: ["schoolAdmin", "schoolInstructor", "soloInstructor", "mainAdmin"] },
+  { href: "/app/schedule", label: "Schedule", tone: "orange" as TileTone, icon: Calendar, roles: ["schoolAdmin", "schoolInstructor", "soloInstructor", "mainAdmin"] },
+  { href: "/app/offline", label: "Offline", tone: "sky" as TileTone, icon: Download, roles: ["schoolAdmin", "schoolInstructor", "soloInstructor", "mainAdmin"] },
+  { href: "/app/services", label: "Services", tone: "pink" as TileTone, icon: BriefcaseBusiness, roles: ["schoolAdmin", "soloInstructor", "mainAdmin"] },
+  { href: "/app/billing", label: "Billing", tone: "indigo" as TileTone, icon: CreditCard, roles: ["schoolAdmin", "soloInstructor", "mainAdmin"] },
+  { href: "/app/settings?tab=import-export", label: "Import", tone: "amber" as TileTone, icon: Upload, roles: ["schoolAdmin", "soloInstructor", "mainAdmin"] },
+  { href: "/app/settings", label: "Settings", tone: "slate" as TileTone, icon: Settings, roles: ["schoolAdmin", "schoolInstructor", "soloInstructor", "mainAdmin"] },
 ]
 
-export function SidebarNav({ onNavigate }: { onNavigate?: () => void } = {}) {
+export function SidebarNav({ onNavigate, variant = "list" }: { onNavigate?: () => void; variant?: "list" | "tiles" } = {}) {
   const pathname = usePathname()
   const { role, activeTenantId } = useSession()
   const visibleItems = navItems.filter(item => {
@@ -54,6 +55,27 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void } = {}) {
       ? pathname === href
       : pathname === href || pathname.startsWith(`${match || href}/`) || pathname === match)
     .sort((a, b) => b.href.length - a.href.length)[0]?.href
+
+  if (variant === "tiles") {
+    return (
+      <nav className="px-4 py-2">
+        <TileGrid columns={3}>
+          {visibleItems.map(({ href, label, icon: Icon, tone }) => (
+            <Link
+              key={label}
+              href={href}
+              onClick={onNavigate}
+              aria-current={href === activeHref ? "page" : undefined}
+              className={tileClassName(tone, { active: href === activeHref })}
+            >
+              <Icon strokeWidth={1.75} />
+              <span>{label}</span>
+            </Link>
+          ))}
+        </TileGrid>
+      </nav>
+    )
+  }
 
   return (
     <nav className="flex flex-col gap-[3px] px-[14px] py-[6px]">

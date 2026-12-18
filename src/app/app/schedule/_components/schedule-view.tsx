@@ -34,7 +34,8 @@ import { DayView } from './day-view';
 import { EventDetailsDialog } from './event-details-dialog';
 import { ExamSchedulerDialog } from './exam-scheduler-dialog';
 import { GroupExamTripDialog } from './group-exam-trip-dialog';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { TileMenuContent, TileMenuItem } from '@/components/ui/tile-menu';
 import { ListView } from './list-view';
 import { storedCalendarPayload } from '@/lib/google-calendar-sync';
 import { useCalendarReconciliation } from '@/hooks/use-calendar-reconciliation';
@@ -1007,14 +1008,16 @@ export function ScheduleView() {
                     <span className="hidden sm:inline">Schedule Exam</span>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-60">
-                  <DropdownMenuItem onSelect={() => setIsExamDialogOpen(true)} className="gap-2 py-2.5">
-                    <UserRound className="h-4 w-4" /> One student
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => setIsTripDialogOpen(true)} className="gap-2 py-2.5">
-                    <Route className="h-4 w-4" /> Group trip (several students)
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
+                <TileMenuContent align="end" title="Schedule exam" columns={2} className="pointer-events-auto">
+                  <TileMenuItem tone="orange" onSelect={() => setIsExamDialogOpen(true)}>
+                    <UserRound strokeWidth={1.75} />
+                    <span>One student</span>
+                  </TileMenuItem>
+                  <TileMenuItem tone="indigo" onSelect={() => setIsTripDialogOpen(true)}>
+                    <Route strokeWidth={1.75} />
+                    <span>Group trip</span>
+                  </TileMenuItem>
+                </TileMenuContent>
               </DropdownMenu>
               <Button onClick={handleAddNewClick} className="h-10 gap-2 rounded-full shadow-elevated">
                 <Plus className="h-4 w-4" />

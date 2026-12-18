@@ -6,10 +6,10 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { LogoutButton } from "@/components/auth/logout-button";
+import { TileGrid, TileMenuItem } from "@/components/ui/tile-menu";
 import { useSession, useUser } from "@/firebase";
 import { BriefcaseBusiness, CreditCard, Settings } from "lucide-react";
 import Link from "next/link";
@@ -61,42 +61,44 @@ export function Header() {
               </Avatar>
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56 mt-2 rounded-xl">
+          <DropdownMenuContent align="end" sideOffset={8} collisionPadding={12} className="w-[min(18rem,calc(100vw-2rem))] rounded-3xl border-white/70 bg-white/90 p-2 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/90">
             <div className="flex items-center justify-start gap-2 p-2">
               <div className="flex flex-col space-y-1 leading-none">
                 {user?.displayName && <p className="font-medium">{user.displayName}</p>}
                 {user?.email && (
-                  <p className="w-[200px] truncate text-sm text-muted-foreground">{user.email}</p>
+                  <p className="max-w-[15rem] truncate text-sm text-muted-foreground">{user.email}</p>
                 )}
                 {(tenant?.name || role) && (
-                  <p className="w-[200px] truncate text-xs text-muted-foreground">{tenant?.name || 'Main Admin'}</p>
+                  <p className="max-w-[15rem] truncate text-xs text-muted-foreground">{tenant?.name || 'Main Admin'}</p>
                 )}
               </div>
             </div>
-            <div className="p-2 border-t mt-1 space-y-1">
+            <div className="mt-1 space-y-2 border-t p-2">
               <WorkspaceSwitcher variant="menu" />
-              {canManageTenant && (
-                <>
-                  <DropdownMenuItem asChild className="rounded-lg cursor-pointer">
-                    <Link href="/app/billing">
-                      <CreditCard className="mr-2 h-4 w-4" />
-                      <span>Billing</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild className="rounded-lg cursor-pointer">
-                    <Link href="/app/services">
-                      <BriefcaseBusiness className="mr-2 h-4 w-4" />
-                      <span>Services</span>
-                    </Link>
-                  </DropdownMenuItem>
-                </>
-              )}
-              <DropdownMenuItem asChild className="rounded-lg cursor-pointer">
-                <Link href="/app/settings">
-                  <Settings className="mr-2 h-4 w-4" />
-                  <span>Settings</span>
-                </Link>
-              </DropdownMenuItem>
+              <TileGrid columns={3}>
+                {canManageTenant && (
+                  <>
+                    <TileMenuItem asChild tone="indigo">
+                      <Link href="/app/billing">
+                        <CreditCard strokeWidth={1.75} />
+                        <span>Billing</span>
+                      </Link>
+                    </TileMenuItem>
+                    <TileMenuItem asChild tone="pink">
+                      <Link href="/app/services">
+                        <BriefcaseBusiness strokeWidth={1.75} />
+                        <span>Services</span>
+                      </Link>
+                    </TileMenuItem>
+                  </>
+                )}
+                <TileMenuItem asChild tone="slate">
+                  <Link href="/app/settings">
+                    <Settings strokeWidth={1.75} />
+                    <span>Settings</span>
+                  </Link>
+                </TileMenuItem>
+              </TileGrid>
               <LogoutButton className="mt-1" />
             </div>
           </DropdownMenuContent>
