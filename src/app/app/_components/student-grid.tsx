@@ -14,7 +14,8 @@ import { StudentGridActions } from './student-grid-actions';
 import { Button } from '@/components/ui/button';
 import { GitMerge, Link2, MapPin, Plus, UserPlus } from 'lucide-react';
 import Link from 'next/link';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { TileMenuContent, TileMenuItem } from '@/components/ui/tile-menu';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { StudentIntakeLinkDialog, canCreateIntakeLink } from './student-intake-link-dialog';
 import { DuplicateMergeDialog } from './duplicate-merge-dialog';
@@ -371,16 +372,16 @@ export function StudentGrid() {
                 <Plus className="h-6 w-6" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent side="top" align="end" className="w-56 rounded-xl p-1.5">
-              <DropdownMenuItem onSelect={handleAddNew} className="cursor-pointer rounded-md py-2.5">
-                <UserPlus className="mr-2 h-4 w-4" />
-                Add manually
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setIsIntakeLinkOpen(true)} className="cursor-pointer rounded-md py-2.5">
-                <Link2 className="mr-2 h-4 w-4" />
-                Send registration link
-              </DropdownMenuItem>
-            </DropdownMenuContent>
+            <TileMenuContent side="top" align="end" title="Add student" columns={2} className="pointer-events-auto">
+              <TileMenuItem tone="blue" onSelect={handleAddNew}>
+                <UserPlus strokeWidth={1.75} />
+                <span>Add manually</span>
+              </TileMenuItem>
+              <TileMenuItem tone="green" onSelect={() => setIsIntakeLinkOpen(true)}>
+                <Link2 strokeWidth={1.75} />
+                <span>Send registration link</span>
+              </TileMenuItem>
+            </TileMenuContent>
           </DropdownMenu>
         ) : (
           <Button onClick={handleAddNew} size="icon" className="h-14 w-14 rounded-full shadow-lg" aria-label="Add student">

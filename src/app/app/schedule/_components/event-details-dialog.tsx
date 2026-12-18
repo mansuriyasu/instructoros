@@ -13,8 +13,9 @@ import { Button } from '@/components/ui/button';
 import { CalendarEvent, ExamResult, LessonStatus } from '@/lib/types';
 import { getExamTime, isExamEvent as isExamBooking } from '@/lib/exam-stats';
 import { format } from 'date-fns';
-import { CalendarPlus, CheckCircle2, Edit, Trash2, Clock, Image as ImageIcon, Info, User, Package, Receipt, UserX, XCircle, MessageCircle, ClipboardCheck, CalendarDays, MapPin, CarFront } from 'lucide-react';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { CalendarPlus, CheckCircle2, Edit, Trash2, Clock, Image as ImageIcon, Info, User, Package, Receipt, UserX, XCircle, MessageCircle, ClipboardCheck, CalendarDays, MapPin, CarFront, Banknote, ArrowRightLeft, Percent } from 'lucide-react';
+import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { TileMenuContent, TileMenuItem } from '@/components/ui/tile-menu';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -291,17 +292,20 @@ export function EventDetailsDialog({
                   Paid
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52">
-                <DropdownMenuItem onSelect={() => handleMarkPaid('Cash', false)}>
-                  Cash Paid
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => handleMarkPaid('E-Transfer', false)}>
-                  E-transfer Paid
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => handleMarkPaid('E-Transfer', true)}>
-                  E-transfer with Tax
-                </DropdownMenuItem>
-              </DropdownMenuContent>
+              <TileMenuContent align="end" title="Mark as paid">
+                <TileMenuItem tone="green" onSelect={() => handleMarkPaid('Cash', false)}>
+                  <Banknote strokeWidth={1.75} />
+                  <span>Cash</span>
+                </TileMenuItem>
+                <TileMenuItem tone="blue" onSelect={() => handleMarkPaid('E-Transfer', false)}>
+                  <ArrowRightLeft strokeWidth={1.75} />
+                  <span>E-transfer</span>
+                </TileMenuItem>
+                <TileMenuItem tone="violet" onSelect={() => handleMarkPaid('E-Transfer', true)}>
+                  <Percent strokeWidth={1.75} />
+                  <span>E-transfer + tax</span>
+                </TileMenuItem>
+              </TileMenuContent>
             </DropdownMenu>
           </div>
         )}

@@ -23,12 +23,12 @@ export function MobileMenu() {
           <Menu className="h-6 w-6" />
         </button>
       </SheetTrigger>
-      <SheetContent side="left" className="flex w-[280px] flex-col gap-0 p-0 pb-[env(safe-area-inset-bottom)]">
+      <SheetContent side="left" className="flex w-[min(320px,88vw)] flex-col gap-0 p-0 pb-[env(safe-area-inset-bottom)]">
         <SheetTitle className="sr-only">Menu</SheetTitle>
         <SheetDescription className="sr-only">Go to any section of the app.</SheetDescription>
         <Logo className="justify-start px-[22px] pb-4 pt-[22px]" imageClassName="w-[160px]" />
         <div className="flex-1 overflow-y-auto">
-          <SidebarNav onNavigate={() => setOpen(false)} />
+          <SidebarNav variant="tiles" onNavigate={() => setOpen(false)} />
         </div>
         <WorkspaceSwitcher />
         <SidebarUserCard />
