@@ -30,7 +30,6 @@ import {
   User as UserIcon,
   FileText,
   ChevronDown,
-  Camera,
   Loader2,
   CalendarCheck2,
   Car,
@@ -50,6 +49,10 @@ import {
   Target,
   Gauge,
   ClipboardList,
+  ScanFace,
+  CalendarClock,
+  Pencil,
+  Blend,
 } from "lucide-react";
 import { format } from "date-fns";
 import { usePayments } from "@/hooks/use-payments";
@@ -171,6 +174,19 @@ function DetailCard({
   );
 }
 
+// Tile colours for the student actions menu (background, border, text/icon).
+const ACTION_TONES = {
+  green: "border-emerald-200 bg-emerald-50 text-emerald-700 focus:bg-emerald-100 focus:text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300",
+  indigo: "border-indigo-200 bg-indigo-50 text-indigo-700 focus:bg-indigo-100 focus:text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-300",
+  orange: "border-orange-200 bg-orange-50 text-orange-600 focus:bg-orange-100 focus:text-orange-700 dark:border-orange-900 dark:bg-orange-950/50 dark:text-orange-300",
+  violet: "border-violet-200 bg-violet-50 text-slate-600 focus:bg-violet-100 focus:text-slate-700 dark:border-violet-900 dark:bg-violet-950/50 dark:text-violet-200",
+  teal: "border-teal-200 bg-teal-50 text-teal-700 focus:bg-teal-100 focus:text-teal-800 dark:border-teal-900 dark:bg-teal-950/50 dark:text-teal-300",
+  blue: "border-blue-200 bg-blue-50 text-slate-600 focus:bg-blue-100 focus:text-slate-700 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-200",
+  slate: "border-slate-200 bg-slate-100 text-slate-600 focus:bg-slate-200 focus:text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200",
+  amber: "border-orange-200 bg-orange-50/70 text-orange-700/90 focus:bg-orange-100 focus:text-orange-800 dark:border-orange-900 dark:bg-orange-950/40 dark:text-orange-300",
+  red: "border-red-200 bg-red-50 text-red-600 focus:bg-red-100 focus:text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400",
+} as const;
+
 export function StudentDetailsDialog({
   isOpen,
   onOpenChange,
@@ -189,6 +205,7 @@ export function StudentDetailsDialog({
   const { toast } = useToast();
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [isScanningLicense, setIsScanningLicense] = useState(false);
+  const [isActionsOpen, setIsActionsOpen] = useState(false);
   const {
     uploadLicenseFile,
     isUploading: isUploadingLicense,
@@ -762,6 +779,32 @@ export function StudentDetailsDialog({
     return "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300";
   };
 
+  const studentActions: Array<{
+    label: string;
+    icon: typeof Plus;
+    tone: keyof typeof ACTION_TONES;
+    onSelect: () => void;
+    disabled?: boolean;
+    spin?: boolean;
+  }> = [
+    { label: "New Bill", icon: ReceiptText, tone: "green", onSelect: handleAddToBill },
+    {
+      label: "Scan License",
+      icon: isScanningLicense ? Loader2 : ScanFace,
+      tone: "indigo",
+      onSelect: () => profileScanInputRef.current?.click(),
+      disabled: isScanningLicense,
+      spin: isScanningLicense,
+    },
+    { label: "Schedule Exam", icon: CalendarClock, tone: "orange", onSelect: handleScheduleExam },
+    { label: "View as PDF", icon: FileText, tone: "violet", onSelect: handleViewRecordPdf },
+    { label: "Save to Contacts", icon: UserPlus, tone: "teal", onSelect: handleSaveToContacts },
+    { label: student.pinnedAt ? "Unpin" : "Pin to Top", icon: student.pinnedAt ? PinOff : Pin, tone: "blue", onSelect: () => void handleTogglePin() },
+    { label: "Edit Profile", icon: Pencil, tone: "slate", onSelect: handleEdit },
+    { label: "Merge Duplicate", icon: Blend, tone: "amber", onSelect: handleOpenMerge },
+    { label: "Delete Student", icon: Trash2, tone: "red", onSelect: () => onDelete(student.id) },
+  ];
+
   return (
     <>
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -840,12 +883,12 @@ export function StudentDetailsDialog({
               </div>
 
               <div className="flex items-center gap-1 shrink-0">
-                <DropdownMenu>
+                <DropdownMenu open={isActionsOpen} onOpenChange={setIsActionsOpen}>
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="text-white hover:bg-white/10 h-9 w-9 rounded-full"
+                      className="text-white hover:bg-white/10 data-[state=open]:bg-white/15 h-9 w-9 rounded-xl"
                       title="More actions"
                       aria-label="More actions"
                     >
@@ -854,76 +897,42 @@ export function StudentDetailsDialog({
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
                     align="end"
-                    className="w-52 rounded-xl p-1.5 shadow-xl"
+                    sideOffset={8}
+                    collisionPadding={12}
+                    className="w-[min(20rem,calc(100vw-2rem))] rounded-3xl border-white/70 bg-white/85 p-3 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/90"
                   >
-                    <DropdownMenuItem
-                      onClick={handleAddToBill}
-                      className="rounded-md cursor-pointer"
-                    >
-                      <Plus className="mr-2 h-4 w-4" />
-                      <span className="font-medium">New Bill</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={handleViewRecordPdf}
-                      className="rounded-md cursor-pointer"
-                    >
-                      <FileText className="mr-2 h-4 w-4" />
-                      <span className="font-medium">View as PDF</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={handleTogglePin}
-                      className="rounded-md cursor-pointer"
-                    >
-                      {student.pinnedAt ? <PinOff className="mr-2 h-4 w-4" /> : <Pin className="mr-2 h-4 w-4" />}
-                      <span className="font-medium">{student.pinnedAt ? "Unpin" : "Pin to top"}</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={handleSaveToContacts}
-                      className="rounded-md cursor-pointer"
-                    >
-                      <UserPlus className="mr-2 h-4 w-4" />
-                      <span className="font-medium">Save to Contacts</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => profileScanInputRef.current?.click()}
-                      disabled={isScanningLicense}
-                      className="rounded-md cursor-pointer"
-                    >
-                      {isScanningLicense ? (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      ) : (
-                        <Camera className="mr-2 h-4 w-4" />
-                      )}
-                      <span className="font-medium">Scan License</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={handleScheduleExam}
-                      className="rounded-md cursor-pointer"
-                    >
-                      <Car className="mr-2 h-4 w-4" />
-                      <span className="font-medium">Schedule Exam</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={handleEdit}
-                      className="rounded-md cursor-pointer"
-                    >
-                      <Edit className="mr-2 h-4 w-4" />
-                      <span className="font-medium">Edit Profile</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={handleOpenMerge}
-                      className="rounded-md cursor-pointer"
-                    >
-                      <GitMerge className="mr-2 h-4 w-4" />
-                      <span className="font-medium">Merge Duplicate</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onSelect={() => onDelete(student.id)}
-                      className="mt-1 rounded-md text-red-600 focus:bg-red-50 focus:text-red-600 dark:text-red-500 dark:focus:bg-red-950/50"
-                    >
-                      <Trash2 className="mr-2 h-4 w-4" />
-                      <span className="font-medium">Delete Student</span>
-                    </DropdownMenuItem>
+                    <div className="mb-3 flex items-center border-b border-slate-200/80 pb-3 dark:border-white/10">
+                      <button
+                        type="button"
+                        onClick={() => setIsActionsOpen(false)}
+                        className="inline-flex items-center gap-2 rounded-full bg-slate-100 py-1.5 pl-3.5 pr-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-white/10 dark:text-slate-300"
+                        aria-label="Close actions"
+                      >
+                        Student actions
+                        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-slate-400 text-white dark:bg-slate-500">
+                          <X className="h-3 w-3" strokeWidth={3} />
+                        </span>
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2.5">
+                      {studentActions.map(action => {
+                        const Icon = action.icon;
+                        return (
+                          <DropdownMenuItem
+                            key={action.label}
+                            onSelect={action.onSelect}
+                            disabled={action.disabled}
+                            className={cn(
+                              "flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl [&_svg]:size-7 border p-2 text-center text-[13px] font-medium leading-tight shadow-sm transition-transform active:scale-95",
+                              ACTION_TONES[action.tone]
+                            )}
+                          >
+                            <Icon className={cn("h-7 w-7", action.spin && "animate-spin")} strokeWidth={1.75} />
+                            <span>{action.label}</span>
+                          </DropdownMenuItem>
+                        );
+                      })}
+                    </div>
                   </DropdownMenuContent>
                 </DropdownMenu>
                 <Button
