@@ -30,8 +30,18 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Service } from '@/lib/types';
-import { useEffect } from 'react';
-import { Minus, Plus, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Minus, Plus, Trash2, X } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { useServiceCategories } from '@/hooks/use-service-categories';
 import { useServices } from '@/hooks/use-services';
@@ -70,9 +80,11 @@ interface ServiceFormDialogProps {
   onOpenChange: (isOpen: boolean) => void;
   service?: Service | null;
   onSave: (data: Omit<Service, 'id' | 'order'> | Service, isEditing: boolean) => Promise<void>;
+  onDelete?: (serviceId: string) => Promise<unknown> | void;
 }
 
-export function ServiceFormDialog({ isOpen, onOpenChange, service, onSave }: ServiceFormDialogProps) {
+export function ServiceFormDialog({ isOpen, onOpenChange, service, onSave, onDelete }: ServiceFormDialogProps) {
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const { toast } = useToast();
   const { categories } = useServiceCategories();
   const { services } = useServices();
@@ -165,6 +177,7 @@ export function ServiceFormDialog({ isOpen, onOpenChange, service, onSave }: Ser
   };
 
   return (
+    <>
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
@@ -382,8 +395,18 @@ export function ServiceFormDialog({ isOpen, onOpenChange, service, onSave }: Ser
                 )}
               />
             </div>
-            <DialogFooter>
-               <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
+            <DialogFooter className="gap-2 sm:gap-0">
+              {isEditing && onDelete && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="mr-auto text-red-600 hover:bg-red-50 hover:text-red-700"
+                  onClick={() => setIsConfirmingDelete(true)}
+                >
+                  <Trash2 className="mr-2 h-4 w-4" /> Delete
+                </Button>
+              )}
+              <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting ? 'Saving...' : 'Save Service'}
               </Button>
@@ -392,5 +415,35 @@ export function ServiceFormDialog({ isOpen, onOpenChange, service, onSave }: Ser
         </Form>
       </DialogContent>
     </Dialog>
+    <AlertDialog open={isConfirmingDelete} onOpenChange={setIsConfirmingDelete}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete {service?.name || 'this service'}?</AlertDialogTitle>
+          <AlertDialogDescription>
+            It will no longer show on the payment page. Past bills and lessons that used it keep their details.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Keep it</AlertDialogCancel>
+          <AlertDialogAction
+            className="bg-red-600 text-white hover:bg-red-700"
+            onClick={async () => {
+              if (!service || !onDelete) return;
+              try {
+                await onDelete(service.id);
+                toast({ title: 'Service deleted' });
+                onOpenChange(false);
+              } catch (error) {
+                console.error('Failed to delete service:', error);
+                toast({ variant: 'destructive', title: 'Could not delete the service' });
+              }
+            }}
+          >
+            Delete
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+    </>
   );
 }
